@@ -107,3 +107,106 @@ describe('runInit', () => {
     expect(repoFacts).toHaveLength(1);
   });
 });
+
+describe('runInit: connectors detection', () => {
+  let tmp: string;
+
+  beforeEach(() => {
+    tmp = mkdtempSync(join(tmpdir(), 'cb-init-conn-'));
+  });
+
+  afterEach(() => {
+    rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it('detects SENTRY_DSN in a repo .env and writes connectors.sentry.auto_detected to manifest', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `SENTRY_DSN=https://abc@o123.ingest.sentry.io/456\n`);
+
+    const result = await runInit({ projectPath: tmp });
+    const sentryConfig = result.manifest.connectors?.sentry as Record<string, unknown> | undefined;
+    expect(sentryConfig).toBeDefined();
+    expect(sentryConfig?.auto_detected).toBe(true);
+  });
+
+  it('does NOT emit active_integrations when sentry is detected but project slug is missing', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `SENTRY_DSN=https://abc@o123.ingest.sentry.io/456\n`);
+
+    await runInit({ projectPath: tmp });
+    const project = basename(tmp);
+    const db = openDb(join(tmp, '.company-brain/facts.sqlite'));
+    expect(listFacts(db, project).find((f) => f.attribute === 'active_integrations')).toBeUndefined();
+  });
+
+  it('emits active_integrations when sentry is fully configured (project slug set)', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+
+    await runInit({ projectPath: tmp });
+
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    const project = basename(tmp);
+    writeFileSync(
+      manifestPath,
+      `project: ${project}
+repos:
+  - path: frontend
+    slug: frontend
+connectors:
+  sentry:
+    project: ai-birthday-frontend
+`
+    );
+
+    await runInit({ projectPath: tmp });
+    const db = openDb(join(tmp, '.company-brain/facts.sqlite'));
+    const fact = listFacts(db, project).find((f) => f.attribute === 'active_integrations');
+    expect(fact?.value).toBe('sentry');
+  });
+
+  it('preserves user-set connector config (does not overwrite project slug)', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `SENTRY_DSN=https://abc@o123.ingest.sentry.io/456\n`);
+
+    await runInit({ projectPath: tmp });
+
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    const project = basename(tmp);
+    writeFileSync(
+      manifestPath,
+      `project: ${project}
+repos:
+  - path: frontend
+    slug: frontend
+connectors:
+  sentry:
+    auto_detected: true
+    project: ai-birthday-frontend
+`
+    );
+
+    const result = await runInit({ projectPath: tmp });
+    const sentryConfig = result.manifest.connectors?.sentry as Record<string, unknown> | undefined;
+    expect(sentryConfig?.project).toBe('ai-birthday-frontend');
+    expect(sentryConfig?.auto_detected).toBe(true);
+  });
+
+  it('summary includes a hint when sentry is detected without a project slug', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `SENTRY_DSN=https://abc@o123.ingest.sentry.io/456\n`);
+
+    const result = await runInit({ projectPath: tmp });
+    expect(result.summary).toContain('sentry: detected');
+    expect(result.summary).toContain('connectors.sentry.project');
+  });
+});

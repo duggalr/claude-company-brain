@@ -6,7 +6,8 @@ import { insertFact, getCurrentFact } from '../storage/facts.js';
 import { ConnectorRegistry } from '../connectors/registry.js';
 import { GitHubConnector } from '../connectors/github.js';
 import type { Connector, FactProposal, ProjectContext, RepoContext } from '../connectors/interface.js';
-import { ensureManifest, type Manifest } from './manifest.js';
+import { ensureManifest, writeManifest, type Manifest } from './manifest.js';
+import { detectSentryFromEnv } from './detect-env.js';
 
 export interface RunInitInput {
   projectPath: string;
@@ -24,7 +25,10 @@ export async function runInit(input: RunInitInput): Promise<RunInitResult> {
   const brainDir = join(rootPath, '.company-brain');
   mkdirSync(brainDir, { recursive: true });
 
-  const manifest = ensureManifest(rootPath);
+  let manifest = ensureManifest(rootPath);
+  manifest = mergeDetectedConnectors(rootPath, manifest);
+  writeManifest(rootPath, manifest);
+
   const ctx = buildProjectContext(rootPath, manifest);
 
   const db = openDb(join(brainDir, 'facts.sqlite'));
@@ -32,12 +36,65 @@ export async function runInit(input: RunInitInput): Promise<RunInitResult> {
   const registry = buildRegistry();
   const proposals = await runConnectors(registry, ctx);
 
+  const integrationsFact = buildActiveIntegrationsFact(manifest);
+  if (integrationsFact) proposals.push(integrationsFact);
+
   for (const p of proposals) {
     upsertProposal(db, p);
   }
 
   const summary = formatSummary(ctx, manifest, proposals);
   return { summary, factCount: proposals.length, manifest };
+}
+
+/**
+ * Run env-file detection across all repo paths and merge detected connectors
+ * into the manifest. Detection only ADDS — never overwrites existing connector
+ * config the user has already filled in. So if the user already set
+ * `connectors.sentry.project`, this preserves it.
+ */
+function mergeDetectedConnectors(rootPath: string, manifest: Manifest): Manifest {
+  const repoPaths = manifest.repos.map((r) =>
+    isAbsolute(r.path) ? r.path : resolve(rootPath, r.path)
+  );
+
+  const next: Manifest = { ...manifest, connectors: { ...(manifest.connectors ?? {}) } };
+
+  if (detectSentryFromEnv(repoPaths)) {
+    const existing = next.connectors!.sentry ?? {};
+    next.connectors!.sentry = { auto_detected: true, ...existing };
+  }
+
+  // Drop empty connectors block to keep manifest tidy
+  if (Object.keys(next.connectors!).length === 0) delete next.connectors;
+  return next;
+}
+
+/**
+ * Emit an `active_integrations` fact for the project entity if any connector
+ * is *fully configured* (auto_detected alone is not enough — the user must
+ * have provided the scoping info, e.g. project slug for Sentry).
+ */
+function buildActiveIntegrationsFact(manifest: Manifest): FactProposal | null {
+  const integrations: string[] = [];
+  const connectors = manifest.connectors ?? {};
+  if (isSentryConfigured(connectors.sentry)) integrations.push('sentry');
+
+  if (integrations.length === 0) return null;
+  integrations.sort();
+  return {
+    entity: manifest.project,
+    attribute: 'active_integrations',
+    value: integrations.join(','),
+    confidence: 'EXTRACTED',
+    source: 'init_orchestrator',
+  };
+}
+
+function isSentryConfigured(cfg: unknown): boolean {
+  if (!cfg || typeof cfg !== 'object') return false;
+  const project = (cfg as Record<string, unknown>).project;
+  return typeof project === 'string' && project.length > 0;
 }
 
 function buildProjectContext(rootPath: string, manifest: Manifest): ProjectContext {
@@ -106,6 +163,13 @@ function formatSummary(ctx: ProjectContext, manifest: Manifest, proposals: FactP
   }
   lines.push('');
 
+  const connectorLines = renderConnectorLines(manifest);
+  if (connectorLines.length > 0) {
+    lines.push('Connectors detected:');
+    lines.push(...connectorLines);
+    lines.push('');
+  }
+
   if (proposals.length === 0) {
     lines.push('No facts detected from configured repos.');
     lines.push('');
@@ -133,4 +197,19 @@ function formatSummary(ctx: ProjectContext, manifest: Manifest, proposals: FactP
   }
 
   return lines.join('\n');
+}
+
+function renderConnectorLines(manifest: Manifest): string[] {
+  const lines: string[] = [];
+  const connectors = manifest.connectors ?? {};
+  const sentry = connectors.sentry as Record<string, unknown> | undefined;
+  if (sentry) {
+    const project = typeof sentry.project === 'string' ? sentry.project : null;
+    if (project) {
+      lines.push(`- sentry: project=\`${project}\` (use the @sentry MCP)`);
+    } else {
+      lines.push(`- sentry: detected — please add \`connectors.sentry.project\` (your Sentry project slug) to \`.company-brain/manifest.yaml\``);
+    }
+  }
+  return lines;
 }
