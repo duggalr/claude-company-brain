@@ -19,8 +19,17 @@ try {
 const digest = formatDigest({ projectPath });
 
 if (digest) {
-  process.stdout.write(digest);
-  if (!digest.endsWith('\n')) process.stdout.write('\n');
+  // Wrap in Claude Code's structured hook output envelope so the digest is
+  // injected as additional context for Claude in the session preamble.
+  // Plain stdout is unreliable when other plugins also have SessionStart hooks.
+  process.stdout.write(
+    JSON.stringify({
+      hookSpecificOutput: {
+        hookEventName: 'SessionStart',
+        additionalContext: digest,
+      },
+    }) + '\n'
+  );
 }
 
 process.exit(0);
