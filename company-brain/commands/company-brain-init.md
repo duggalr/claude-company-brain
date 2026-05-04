@@ -6,7 +6,7 @@ disable-model-invocation: true
 Run the init script from the user's current project directory using the Bash tool. The script writes to the project's `.company-brain/` directory and prints a markdown summary to stdout.
 
 ```bash
-npx tsx /Users/rahul/Documents/projects/new_projects_one/ai_teams_testing/company-brain/scripts/init.ts "$PWD"
+npx tsx ${CLAUDE_PLUGIN_ROOT}/scripts/init.ts "$PWD"
 ```
 
 After running:
