@@ -1,16 +1,17 @@
 ---
 description: Initialize Company Brain for the current project — scans the repo, runs configured connectors, and writes detected facts to .company-brain/facts.sqlite.
+disable-model-invocation: true
 ---
 
-Run the following command from the current project directory and show the markdown summary it prints to stdout:
+Run the init script from the user's current project directory using the Bash tool. The script writes to the project's `.company-brain/` directory and prints a markdown summary to stdout.
 
 ```bash
-npx tsx <path-to-plugin>/company-brain/scripts/init.ts "$PWD"
+npx tsx /Users/rahul/Documents/projects/new_projects_one/ai_teams_testing/company-brain/scripts/init.ts "$PWD"
 ```
 
 After running:
-1. Read the summary that was printed.
-2. Tell the user: each fact listed is **unconfirmed**, and they will be confirmed in Phase 3 via the `/review` command. For now, just acknowledge what was detected.
-3. If `.company-brain/facts.sqlite` did not exist before, mention that it has been created and gitignored automatically (the `.gitignore` for the plugin's working directory already covers it; in the user's project repo, they may want to add `.company-brain/` to its `.gitignore`).
+1. Show the markdown summary that was printed exactly as it appeared.
+2. Tell the user that each fact listed is **unconfirmed** and will be confirmed in Phase 3 via the `/review` command. For now, just acknowledge what was detected.
+3. If a new `.company-brain/facts.sqlite` was created, suggest adding `.company-brain/` to the project's `.gitignore` (don't do it automatically).
 
-If the script fails, surface the error and stop.
+If the script exits non-zero or prints an error, show the full error and stop. Do not retry.
