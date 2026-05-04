@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { Database } from 'better-sqlite3';
 import { openDb } from '../../src/storage/db.js';
-import { insertFact, getCurrentFact, listFacts, updateFact } from '../../src/storage/facts.js';
+import { insertFact, getCurrentFact, listFacts, updateFact, confirmFact } from '../../src/storage/facts.js';
 
 describe('facts: insert + get current', () => {
   let db: Database;
@@ -97,5 +97,32 @@ describe('facts: updateFact (temporal window)', () => {
         confidence: 'EXTRACTED',
       })
     ).toThrow(/no current fact/i);
+  });
+});
+
+describe('facts: confirmFact', () => {
+  let db: Database;
+
+  beforeEach(() => {
+    db = openDb(':memory:');
+  });
+
+  it('marks an unconfirmed fact as confirmed and stamps confirmed_at', () => {
+    const fact = insertFact(db, {
+      entity: 'joygram',
+      attribute: 'auth_strategy',
+      value: 'Supabase magic-link',
+      source: 'manual_init',
+      confidence: 'EXTRACTED',
+    });
+    expect(fact.confirmed).toBe(false);
+
+    const confirmed = confirmFact(db, fact.id);
+    expect(confirmed.confirmed).toBe(true);
+    expect(confirmed.confirmedAt).not.toBeNull();
+  });
+
+  it('throws when confirming a fact that does not exist', () => {
+    expect(() => confirmFact(db, 99999)).toThrow(/not found/i);
   });
 });

@@ -134,3 +134,15 @@ export function updateFact(db: Database, input: UpdateFactInput): FactRow {
   const row = db.prepare('SELECT * FROM facts WHERE id = ?').get(newId) as RawFactRow;
   return rowToFact(row);
 }
+
+export function confirmFact(db: Database, id: number): FactRow {
+  const now = nowIso();
+  const result = db
+    .prepare(`UPDATE facts SET confirmed = 1, confirmed_at = ? WHERE id = ?`)
+    .run(now, id);
+  if (result.changes === 0) {
+    throw new Error(`fact ${id} not found`);
+  }
+  const row = db.prepare('SELECT * FROM facts WHERE id = ?').get(id) as RawFactRow;
+  return rowToFact(row);
+}
