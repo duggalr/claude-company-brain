@@ -90,3 +90,10 @@ export function getCurrentFact(db: Database, entity: string, attribute: string):
     .get(entity, attribute) as RawFactRow | undefined;
   return row ? rowToFact(row) : undefined;
 }
+
+export function listFacts(db: Database, entity: string): FactRow[] {
+  const rows = db
+    .prepare(`SELECT * FROM facts WHERE entity = ? AND valid_to IS NULL ORDER BY attribute ASC`)
+    .all(entity) as RawFactRow[];
+  return rows.map(rowToFact);
+}
