@@ -111,4 +111,57 @@ describe('manifest', () => {
       expect(result.repos).toEqual([]);
     });
   });
+
+  describe('manifest: connectors block', () => {
+    it('parses an existing manifest with a connectors block', () => {
+      writeFileSync(
+        join(brainDir, 'manifest.yaml'),
+        `project: joygram
+repos:
+  - path: frontend
+    slug: frontend
+connectors:
+  sentry:
+    auto_detected: true
+    project: ai-birthday-frontend
+`
+      );
+      const m = readManifest(tmp);
+      expect(m?.connectors?.sentry).toEqual({
+        auto_detected: true,
+        project: 'ai-birthday-frontend',
+      });
+    });
+
+    it('omits connectors block when absent (manifest still valid)', () => {
+      writeFileSync(
+        join(brainDir, 'manifest.yaml'),
+        `project: solo\nrepos: []\n`
+      );
+      const m = readManifest(tmp);
+      expect(m?.connectors).toBeUndefined();
+    });
+
+    it('writeManifest round-trips a connectors block faithfully', () => {
+      const m: Manifest = {
+        project: 'joygram',
+        repos: [{ path: 'frontend', slug: 'frontend' }],
+        connectors: {
+          sentry: { auto_detected: true, project: 'ai-birthday-frontend' },
+        },
+      };
+      writeManifest(tmp, m);
+      expect(readManifest(tmp)).toEqual(m);
+    });
+
+    it('writeManifest with no connectors does not emit an empty key', () => {
+      const m: Manifest = {
+        project: 'solo',
+        repos: [],
+      };
+      writeManifest(tmp, m);
+      const text = readFileSync(join(brainDir, 'manifest.yaml'), 'utf8');
+      expect(text).not.toContain('connectors');
+    });
+  });
 });
