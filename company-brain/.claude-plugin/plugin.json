@@ -5,6 +5,5 @@
   "author": {
     "name": "rahul",
     "email": "duggalr42@gmail.com"
-  },
-  "hooks": "./hooks/hooks.json"
+  }
 }
