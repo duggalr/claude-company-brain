@@ -20,3 +20,9 @@ CREATE TABLE IF NOT EXISTS facts (
 
 CREATE INDEX IF NOT EXISTS idx_facts_entity_attribute ON facts(entity, attribute);
 CREATE INDEX IF NOT EXISTS idx_facts_current ON facts(entity, attribute) WHERE valid_to IS NULL;
+
+-- Partial UNIQUE index: enforce at most one currently-valid fact per (entity, attribute).
+-- Without this, a bug in updateFact (Task 5) or misuse of insertFact (Task 3) could create
+-- two "current" rows; getCurrentFact would silently pick one. Surface as a constraint error.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_facts_unique_current
+  ON facts(entity, attribute) WHERE valid_to IS NULL;

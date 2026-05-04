@@ -1,4 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { openDb } from '../../src/storage/db.js';
 
 describe('openDb', () => {
@@ -13,5 +16,17 @@ describe('openDb', () => {
   it('is idempotent — calling openDb twice does not error', () => {
     const db = openDb(':memory:');
     expect(() => openDb(':memory:')).not.toThrow();
+  });
+
+  it('is idempotent against a real file-based DB (process-restart scenario)', () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'cb-test-'));
+    const dbPath = join(tmp, 'facts.sqlite');
+    try {
+      const db1 = openDb(dbPath);
+      db1.close();
+      expect(() => openDb(dbPath)).not.toThrow();
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });
