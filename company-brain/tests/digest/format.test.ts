@@ -85,3 +85,58 @@ describe('formatDigest', () => {
     expect(digest).not.toContain('Repos (0)');
   });
 });
+
+describe('formatDigest: connectors rendering', () => {
+  let tmp: string;
+
+  beforeEach(() => {
+    tmp = mkdtempSync(join(tmpdir(), 'cb-digest-conn-'));
+  });
+
+  afterEach(() => {
+    rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it('renders configured Sentry connector with project slug', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    // Manually inject a fully-configured sentry connector into the manifest
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    const project = basename(tmp);
+    writeFileSync(
+      manifestPath,
+      `project: ${project}
+repos:
+  - path: frontend
+    slug: frontend
+connectors:
+  sentry:
+    project: ai-birthday-frontend
+`
+    );
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('Connectors:');
+    expect(digest).toContain('sentry: project=ai-birthday-frontend');
+    expect(digest).toContain('@sentry MCP');
+  });
+
+  it('renders detected-but-unconfigured Sentry connector with hint', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    writeFileSync(join(tmp, 'frontend/.env'), `SENTRY_DSN=https://abc@o123.ingest.sentry.io/456\n`);
+    await runInit({ projectPath: tmp });
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('sentry: detected');
+    expect(digest).toContain('manifest.yaml');
+  });
+
+  it('omits Connectors section when manifest has no connectors block', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).not.toContain('Connectors:');
+  });
+});

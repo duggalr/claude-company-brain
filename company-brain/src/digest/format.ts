@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { openDb } from '../storage/db.js';
-import { readManifest } from '../init/manifest.js';
+import { readManifest, type Manifest } from '../init/manifest.js';
 import type { Database } from 'better-sqlite3';
 
 export interface FormatDigestInput {
@@ -45,6 +45,13 @@ export function formatDigest(input: FormatDigestInput): string {
     const slugs = manifest.repos.map((r) => r.slug).join(', ');
     lines.push(`Repos (${manifest.repos.length}): ${slugs}`);
   }
+
+  const connectorLines = renderConnectorsForDigest(manifest);
+  if (connectorLines.length > 0) {
+    lines.push('Connectors:');
+    lines.push(...connectorLines);
+  }
+
   lines.push('');
 
   if (rows.length === 0) {
@@ -59,4 +66,21 @@ export function formatDigest(input: FormatDigestInput): string {
   lines.push('');
 
   return lines.join('\n');
+}
+
+function renderConnectorsForDigest(manifest: Manifest): string[] {
+  const lines: string[] = [];
+  const connectors = manifest.connectors ?? {};
+
+  const sentry = connectors.sentry as Record<string, unknown> | undefined;
+  if (sentry) {
+    const project = typeof sentry.project === 'string' ? sentry.project : null;
+    if (project) {
+      lines.push(`- sentry: project=${project} (use the @sentry MCP, scope queries to this project)`);
+    } else {
+      lines.push(`- sentry: detected (project slug not configured — edit .company-brain/manifest.yaml)`);
+    }
+  }
+
+  return lines;
 }
