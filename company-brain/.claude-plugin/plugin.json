@@ -5,5 +5,12 @@
   "author": {
     "name": "rahul",
     "email": "duggalr42@gmail.com"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "command": "npx tsx /Users/rahul/Documents/projects/new_projects_one/ai_teams_testing/company-brain/scripts/digest.ts \"$PWD\""
+      }
+    ]
   }
 }
