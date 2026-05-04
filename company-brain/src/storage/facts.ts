@@ -23,7 +23,7 @@ export interface InsertFactInput {
   value: string;
   source: string;
   confidence: Confidence;
-  validFrom?: string;     // defaults to now
+  validFrom?: string;     // defaults to now; last_seen_at always records the actual call time
   evidence?: string;
 }
 
