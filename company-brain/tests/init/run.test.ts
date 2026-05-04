@@ -1,57 +1,109 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
 import { runInit } from '../../src/init/run.js';
 import { openDb } from '../../src/storage/db.js';
 import { listFacts } from '../../src/storage/facts.js';
 
+function makeRepo(parent: string, name: string, remoteUrl: string): string {
+  const repoPath = join(parent, name);
+  mkdirSync(join(repoPath, '.git'), { recursive: true });
+  writeFileSync(join(repoPath, '.git/config'), `[remote "origin"]\n\turl = ${remoteUrl}\n`);
+  return repoPath;
+}
+
 describe('runInit', () => {
   let tmp: string;
 
   beforeEach(() => {
     tmp = mkdtempSync(join(tmpdir(), 'cb-init-'));
-    mkdirSync(join(tmp, '.git'), { recursive: true });
-    writeFileSync(
-      join(tmp, '.git/config'),
-      `[remote "origin"]\n\turl = https://github.com/duggalr2/joygram.git\n`
-    );
   });
 
   afterEach(() => {
     rmSync(tmp, { recursive: true, force: true });
   });
 
-  it('creates .company-brain/ with a populated facts.sqlite', async () => {
+  it('multi-repo: auto-creates manifest, writes one fact per repo with sub-entities', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr2/joygram-frontend.git');
+    makeRepo(tmp, 'backend', 'git@github.com:duggalr2/joygram-backend.git');
+
     const result = await runInit({ projectPath: tmp });
 
-    expect(existsSync(join(tmp, '.company-brain'))).toBe(true);
-    expect(existsSync(join(tmp, '.company-brain/facts.sqlite'))).toBe(true);
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    expect(existsSync(manifestPath)).toBe(true);
+    const manifestText = readFileSync(manifestPath, 'utf8');
+    expect(manifestText).toContain('project:');
+    expect(manifestText).toContain('frontend');
+    expect(manifestText).toContain('backend');
 
     const db = openDb(join(tmp, '.company-brain/facts.sqlite'));
-    const facts = listFacts(db, basename(tmp));
-    const repoFact = facts.find((f) => f.attribute === 'repo_remote');
-    expect(repoFact?.value).toBe('duggalr2/joygram');
-    expect(repoFact?.confirmed).toBe(false);
+    const project = basename(tmp);
+    const feFacts = listFacts(db, `${project}.frontend`);
+    const beFacts = listFacts(db, `${project}.backend`);
+    expect(feFacts.find((f) => f.attribute === 'repo_remote')?.value).toBe('duggalr2/joygram-frontend');
+    expect(beFacts.find((f) => f.attribute === 'repo_remote')?.value).toBe('duggalr2/joygram-backend');
 
-    expect(result.summary).toContain('repo_remote');
-    expect(result.summary).toContain('duggalr2/joygram');
+    expect(feFacts[0]?.confirmed).toBe(false);
+    expect(beFacts[0]?.confirmed).toBe(false);
+
+    expect(result.summary).toContain('frontend');
+    expect(result.summary).toContain('backend');
+    expect(result.summary).toContain('duggalr2/joygram-frontend');
+    expect(result.summary).toContain('duggalr2/joygram-backend');
     expect(result.summary).toContain('unconfirmed');
+    expect(result.factCount).toBe(2);
   });
 
-  it('returns a summary even when no facts are detected', async () => {
-    rmSync(join(tmp, '.git'), { recursive: true });
+  it('single-repo (root has .git): emits one fact under the project slug', async () => {
+    mkdirSync(join(tmp, '.git'));
+    writeFileSync(
+      join(tmp, '.git/config'),
+      `[remote "origin"]\n\turl = https://github.com/duggalr2/solo.git\n`
+    );
+
     const result = await runInit({ projectPath: tmp });
-    expect(result.summary).toContain('No facts detected');
-  });
-
-  it('is idempotent — running twice does not duplicate facts', async () => {
-    await runInit({ projectPath: tmp });
-    await runInit({ projectPath: tmp });
+    const project = basename(tmp);
 
     const db = openDb(join(tmp, '.company-brain/facts.sqlite'));
-    const facts = listFacts(db, basename(tmp));
-    const repoFacts = facts.filter((f) => f.attribute === 'repo_remote');
+    const facts = listFacts(db, project);
+    expect(facts.find((f) => f.attribute === 'repo_remote')?.value).toBe('duggalr2/solo');
+    expect(result.factCount).toBe(1);
+  });
+
+  it('no git anywhere: completes successfully with empty repos and zero facts', async () => {
+    mkdirSync(join(tmp, 'docs'));
+    const result = await runInit({ projectPath: tmp });
+
+    expect(result.factCount).toBe(0);
+    expect(result.summary).toContain('No repos configured');
+
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    expect(existsSync(manifestPath)).toBe(true);
+    const manifestText = readFileSync(manifestPath, 'utf8');
+    expect(manifestText).toContain('project:');
+  });
+
+  it('idempotent: running twice does not duplicate facts and does not overwrite the manifest', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr2/joygram-frontend.git');
+    makeRepo(tmp, 'backend', 'git@github.com:duggalr2/joygram-backend.git');
+
+    await runInit({ projectPath: tmp });
+
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    const project = basename(tmp);
+    writeFileSync(
+      manifestPath,
+      `project: ${project}\nrepos:\n  - path: frontend\n    slug: frontend\n`
+    );
+
+    const result = await runInit({ projectPath: tmp });
+    expect(result.manifest.repos).toHaveLength(1);
+    expect(result.manifest.repos[0].slug).toBe('frontend');
+
+    const db = openDb(join(tmp, '.company-brain/facts.sqlite'));
+    const feFacts = listFacts(db, `${project}.frontend`);
+    const repoFacts = feFacts.filter((f) => f.attribute === 'repo_remote');
     expect(repoFacts).toHaveLength(1);
   });
 });

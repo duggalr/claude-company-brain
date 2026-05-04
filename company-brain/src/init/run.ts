@@ -1,11 +1,12 @@
 import { mkdirSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import type { Database } from 'better-sqlite3';
 import { openDb } from '../storage/db.js';
-import { insertFact, getCurrentFact, type FactRow } from '../storage/facts.js';
+import { insertFact, getCurrentFact } from '../storage/facts.js';
 import { ConnectorRegistry } from '../connectors/registry.js';
 import { GitHubConnector } from '../connectors/github.js';
-import type { Connector, FactProposal, RepoContext } from '../connectors/interface.js';
+import type { Connector, FactProposal, ProjectContext, RepoContext } from '../connectors/interface.js';
+import { ensureManifest, type Manifest } from './manifest.js';
 
 export interface RunInitInput {
   projectPath: string;
@@ -14,16 +15,18 @@ export interface RunInitInput {
 export interface RunInitResult {
   summary: string;
   factCount: number;
+  manifest: Manifest;
 }
 
 export async function runInit(input: RunInitInput): Promise<RunInitResult> {
-  const ctx: RepoContext = {
-    path: input.projectPath,
-    slug: basename(input.projectPath),
-  };
+  const rootPath = resolve(input.projectPath);
 
-  const brainDir = join(input.projectPath, '.company-brain');
+  const brainDir = join(rootPath, '.company-brain');
   mkdirSync(brainDir, { recursive: true });
+
+  const manifest = ensureManifest(rootPath);
+  const ctx = buildProjectContext(rootPath, manifest);
+
   const db = openDb(join(brainDir, 'facts.sqlite'));
 
   const registry = buildRegistry();
@@ -33,8 +36,20 @@ export async function runInit(input: RunInitInput): Promise<RunInitResult> {
     upsertProposal(db, p);
   }
 
-  const summary = formatSummary(ctx, proposals);
-  return { summary, factCount: proposals.length };
+  const summary = formatSummary(ctx, manifest, proposals);
+  return { summary, factCount: proposals.length, manifest };
+}
+
+function buildProjectContext(rootPath: string, manifest: Manifest): ProjectContext {
+  const repos: RepoContext[] = manifest.repos.map((r) => ({
+    path: isAbsolute(r.path) ? r.path : resolve(rootPath, r.path),
+    slug: r.slug,
+  }));
+  return {
+    rootPath,
+    projectSlug: manifest.project,
+    repos,
+  };
 }
 
 function buildRegistry(): ConnectorRegistry {
@@ -43,7 +58,7 @@ function buildRegistry(): ConnectorRegistry {
   return r;
 }
 
-async function runConnectors(registry: ConnectorRegistry, ctx: RepoContext): Promise<FactProposal[]> {
+async function runConnectors(registry: ConnectorRegistry, ctx: ProjectContext): Promise<FactProposal[]> {
   const all: FactProposal[] = [];
   for (const c of registry.list()) {
     const config = await c.init(ctx);
@@ -54,14 +69,13 @@ async function runConnectors(registry: ConnectorRegistry, ctx: RepoContext): Pro
 }
 
 /**
- * Idempotent upsert: if a current fact with the same value exists, do nothing.
- * If a current fact with a different value exists, leave it (Phase 3 will handle
- * contradictions). If no current fact exists, insert.
+ * Idempotent upsert: if a current fact already exists for the (entity, attribute)
+ * pair, leave it alone. (Phase 3 will queue contradictions; Phase 1.5 ignores them.)
+ * If no current fact exists, insert.
  */
 function upsertProposal(db: Database, p: FactProposal): void {
   const current = getCurrentFact(db, p.entity, p.attribute);
-  if (current && current.value === p.value) return;
-  if (current && current.value !== p.value) return; // Phase 3 will queue this; Phase 1 ignores.
+  if (current) return;
   insertFact(db, {
     entity: p.entity,
     attribute: p.attribute,
@@ -72,22 +86,51 @@ function upsertProposal(db: Database, p: FactProposal): void {
   });
 }
 
-function formatSummary(ctx: RepoContext, proposals: FactProposal[]): string {
-  if (proposals.length === 0) {
-    return `# Company Brain — ${ctx.slug}\n\nNo facts detected. Add connectors with /connect or run /company-brain init again after configuring sources.\n`;
+function formatSummary(ctx: ProjectContext, manifest: Manifest, proposals: FactProposal[]): string {
+  const lines: string[] = [];
+  lines.push(`# Company Brain — ${ctx.projectSlug}`);
+  lines.push('');
+
+  if (manifest.repos.length === 0) {
+    lines.push('No repos configured. The brain is initialized but has nothing to scan yet.');
+    lines.push('Edit `.company-brain/manifest.yaml` to add repo entries, then run init again.');
+    lines.push('');
+    return lines.join('\n');
   }
 
-  const lines: string[] = [];
-  lines.push(`# Company Brain — ${ctx.slug}`);
+  lines.push(`Project root: \`${ctx.rootPath}\``);
   lines.push('');
-  lines.push('Here is what I think this project is. Each fact is **unconfirmed**.');
-  lines.push('Run `/review` (Phase 3) to confirm or correct.');
-  lines.push('');
-  lines.push('| Attribute | Value | Source | Confidence |');
-  lines.push('|---|---|---|---|');
-  for (const p of proposals) {
-    lines.push(`| \`${p.attribute}\` | ${p.value} | ${p.source} | ${p.confidence} |`);
+  lines.push('Repos in this brain:');
+  for (const r of manifest.repos) {
+    lines.push(`- \`${r.slug}\` (\`${r.path}\`)`);
   }
   lines.push('');
+
+  if (proposals.length === 0) {
+    lines.push('No facts detected from configured repos.');
+    lines.push('');
+    return lines.join('\n');
+  }
+
+  lines.push('Detected facts (each is **unconfirmed** — run `/review` in Phase 3 to confirm):');
+  lines.push('');
+
+  const byEntity = new Map<string, FactProposal[]>();
+  for (const p of proposals) {
+    const list = byEntity.get(p.entity) ?? [];
+    list.push(p);
+    byEntity.set(p.entity, list);
+  }
+  for (const [entity, facts] of byEntity) {
+    lines.push(`### \`${entity}\``);
+    lines.push('');
+    lines.push('| Attribute | Value | Source | Confidence |');
+    lines.push('|---|---|---|---|');
+    for (const f of facts) {
+      lines.push(`| \`${f.attribute}\` | ${f.value} | ${f.source} | ${f.confidence} |`);
+    }
+    lines.push('');
+  }
+
   return lines.join('\n');
 }
