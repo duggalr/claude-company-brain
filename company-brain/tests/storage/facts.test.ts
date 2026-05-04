@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { Database } from 'better-sqlite3';
 import { openDb } from '../../src/storage/db.js';
-import { insertFact, getCurrentFact, listFacts } from '../../src/storage/facts.js';
+import { insertFact, getCurrentFact, listFacts, updateFact } from '../../src/storage/facts.js';
 
 describe('facts: insert + get current', () => {
   let db: Database;
@@ -54,5 +54,48 @@ describe('facts: listFacts', () => {
   it('returns empty array when entity has no facts', () => {
     const facts = listFacts(db, 'nonexistent');
     expect(facts).toEqual([]);
+  });
+});
+
+describe('facts: updateFact (temporal window)', () => {
+  let db: Database;
+
+  beforeEach(() => {
+    db = openDb(':memory:');
+  });
+
+  it('closes the old window and opens a new current window when value changes', () => {
+    insertFact(db, { entity: 'joygram', attribute: 'auth_strategy', value: 'Supabase magic-link', source: 'manual_init', confidence: 'EXTRACTED' });
+
+    updateFact(db, {
+      entity: 'joygram',
+      attribute: 'auth_strategy',
+      value: 'NextAuth',
+      source: 'github_diff',
+      confidence: 'EXTRACTED',
+    });
+
+    const current = getCurrentFact(db, 'joygram', 'auth_strategy');
+    expect(current?.value).toBe('NextAuth');
+    expect(current?.validTo).toBeNull();
+
+    const allRows = db.prepare(`SELECT value, valid_to FROM facts WHERE entity = ? AND attribute = ? ORDER BY id`).all('joygram', 'auth_strategy') as { value: string; valid_to: string | null }[];
+    expect(allRows).toHaveLength(2);
+    expect(allRows[0].value).toBe('Supabase magic-link');
+    expect(allRows[0].valid_to).not.toBeNull();
+    expect(allRows[1].value).toBe('NextAuth');
+    expect(allRows[1].valid_to).toBeNull();
+  });
+
+  it('throws if no current fact exists to update', () => {
+    expect(() =>
+      updateFact(db, {
+        entity: 'joygram',
+        attribute: 'auth_strategy',
+        value: 'NextAuth',
+        source: 'github_diff',
+        confidence: 'EXTRACTED',
+      })
+    ).toThrow(/no current fact/i);
   });
 });

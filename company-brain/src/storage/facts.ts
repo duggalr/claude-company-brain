@@ -97,3 +97,40 @@ export function listFacts(db: Database, entity: string): FactRow[] {
     .all(entity) as RawFactRow[];
   return rows.map(rowToFact);
 }
+
+export interface UpdateFactInput {
+  entity: string;
+  attribute: string;
+  value: string;
+  source: string;
+  confidence: Confidence;
+  evidence?: string;
+}
+
+export function updateFact(db: Database, input: UpdateFactInput): FactRow {
+  const now = nowIso();
+  const txn = db.transaction(() => {
+    const current = db
+      .prepare(`SELECT id FROM facts WHERE entity = ? AND attribute = ? AND valid_to IS NULL`)
+      .get(input.entity, input.attribute) as { id: number } | undefined;
+
+    if (!current) {
+      throw new Error(`no current fact for ${input.entity}.${input.attribute}`);
+    }
+
+    db.prepare(`UPDATE facts SET valid_to = ? WHERE id = ?`).run(now, current.id);
+
+    const result = db
+      .prepare(`
+        INSERT INTO facts (entity, attribute, value, valid_from, valid_to, source, confidence, confirmed, last_seen_at, evidence)
+        VALUES (?, ?, ?, ?, NULL, ?, ?, 0, ?, ?)
+      `)
+      .run(input.entity, input.attribute, input.value, now, input.source, input.confidence, now, input.evidence ?? null);
+
+    return result.lastInsertRowid as number;
+  });
+
+  const newId = txn();
+  const row = db.prepare('SELECT * FROM facts WHERE id = ?').get(newId) as RawFactRow;
+  return rowToFact(row);
+}
