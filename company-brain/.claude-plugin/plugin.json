@@ -1,0 +1,9 @@
+{
+  "name": "company-brain",
+  "version": "0.1.0",
+  "description": "Per-project memory layer for AI agents — continuously fetched, contradiction-aware, queryable.",
+  "author": {
+    "name": "rahul",
+    "email": "duggalr42@gmail.com"
+  }
+}

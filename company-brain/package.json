@@ -1,0 +1,21 @@
+{
+  "name": "company-brain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Per-project memory layer for AI agents (Claude Code plugin).",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/node": "^22.9.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5"
+  }
+}
