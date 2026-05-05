@@ -209,4 +209,75 @@ connectors:
     expect(result.summary).toContain('sentry: detected');
     expect(result.summary).toContain('connectors.sentry.project');
   });
+
+  it('detects SUPABASE_URL in a repo .env, extracts project_ref, writes auto_detected to manifest', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `SUPABASE_URL=https://abc123.supabase.co\n`);
+
+    const result = await runInit({ projectPath: tmp });
+    const supabaseConfig = result.manifest.connectors?.supabase as Record<string, unknown> | undefined;
+    expect(supabaseConfig).toBeDefined();
+    expect(supabaseConfig?.auto_detected).toBe(true);
+    expect(supabaseConfig?.project_ref).toBe('abc123');
+  });
+
+  it('emits active_integrations including supabase when fully configured', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `SUPABASE_URL=https://abc123.supabase.co\n`);
+
+    await runInit({ projectPath: tmp });
+    const project = basename(tmp);
+    const db = openDb(join(tmp, '.company-brain/facts.sqlite'));
+    const fact = listFacts(db, project).find((f) => f.attribute === 'active_integrations');
+    expect(fact?.value).toBe('supabase');
+  });
+
+  it('emits active_integrations with both supabase and sentry alphabetically when both configured', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `SENTRY_DSN=https://x@o1.ingest.sentry.io/2\nSUPABASE_ANON_KEY=secret\n`);
+
+    await runInit({ projectPath: tmp });
+
+    // User adds Sentry project slug and Supabase project_ref manually so they count as fully-configured
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    const project = basename(tmp);
+    writeFileSync(
+      manifestPath,
+      `project: ${project}
+repos:
+  - path: frontend
+    slug: frontend
+connectors:
+  sentry:
+    auto_detected: true
+    project: my-sentry
+  supabase:
+    auto_detected: true
+    project_ref: abc
+`
+    );
+
+    await runInit({ projectPath: tmp });
+    const db = openDb(join(tmp, '.company-brain/facts.sqlite'));
+    const fact = listFacts(db, project).find((f) => f.attribute === 'active_integrations');
+    expect(fact?.value).toBe('sentry,supabase');
+  });
+
+  it('summary includes supabase: detected line when project_ref missing', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    // Only the service role key — no URL, so we can detect but not extract
+    writeFileSync(join(fePath, '.env'), `SUPABASE_SERVICE_ROLE_KEY=secret\n`);
+
+    const result = await runInit({ projectPath: tmp });
+    expect(result.summary).toContain('supabase: detected');
+    expect(result.summary).toContain('connectors.supabase.project_ref');
+  });
 });

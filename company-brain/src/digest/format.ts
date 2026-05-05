@@ -82,5 +82,15 @@ function renderConnectorsForDigest(manifest: Manifest): string[] {
     }
   }
 
+  const supabase = connectors.supabase as Record<string, unknown> | undefined;
+  if (supabase) {
+    const ref = typeof supabase.project_ref === 'string' ? supabase.project_ref : null;
+    if (ref) {
+      lines.push(`- supabase: project_ref=${ref} (use the @supabase MCP, scope queries to this project)`);
+    } else {
+      lines.push(`- supabase: detected (project_ref not configured — edit .company-brain/manifest.yaml)`);
+    }
+  }
+
   return lines;
 }

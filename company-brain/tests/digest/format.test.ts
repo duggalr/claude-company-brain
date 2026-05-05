@@ -139,4 +139,36 @@ connectors:
     const digest = formatDigest({ projectPath: tmp });
     expect(digest).not.toContain('Connectors:');
   });
+
+  it('renders configured Supabase connector with project_ref', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    const project = basename(tmp);
+    writeFileSync(
+      manifestPath,
+      `project: ${project}
+repos:
+  - path: frontend
+    slug: frontend
+connectors:
+  supabase:
+    project_ref: abc123
+`
+    );
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('Connectors:');
+    expect(digest).toContain('supabase: project_ref=abc123');
+  });
+
+  it('renders detected-but-unconfigured Supabase with hint', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    writeFileSync(join(tmp, 'frontend/.env'), `SUPABASE_SERVICE_ROLE_KEY=secret\n`);
+    await runInit({ projectPath: tmp });
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('supabase: detected');
+  });
 });

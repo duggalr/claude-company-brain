@@ -7,7 +7,7 @@ import { ConnectorRegistry } from '../connectors/registry.js';
 import { GitHubConnector } from '../connectors/github.js';
 import type { Connector, FactProposal, ProjectContext, RepoContext } from '../connectors/interface.js';
 import { ensureManifest, writeManifest, type Manifest } from './manifest.js';
-import { detectSentryFromEnv } from './detect-env.js';
+import { detectSentryFromEnv, detectSupabaseFromEnv, extractSupabaseProjectRef } from './detect-env.js';
 
 export interface RunInitInput {
   projectPath: string;
@@ -65,6 +65,14 @@ function mergeDetectedConnectors(rootPath: string, manifest: Manifest): Manifest
     next.connectors!.sentry = { auto_detected: true, ...existing };
   }
 
+  if (detectSupabaseFromEnv(repoPaths)) {
+    const existing = (next.connectors!.supabase ?? {}) as Record<string, unknown>;
+    const detected: Record<string, unknown> = { auto_detected: true };
+    const ref = extractSupabaseProjectRef(repoPaths);
+    if (ref) detected.project_ref = ref;
+    next.connectors!.supabase = { ...detected, ...existing };
+  }
+
   // Drop empty connectors block to keep manifest tidy
   if (Object.keys(next.connectors!).length === 0) delete next.connectors;
   return next;
@@ -79,6 +87,7 @@ function buildActiveIntegrationsFact(manifest: Manifest): FactProposal | null {
   const integrations: string[] = [];
   const connectors = manifest.connectors ?? {};
   if (isSentryConfigured(connectors.sentry)) integrations.push('sentry');
+  if (isSupabaseConfigured(connectors.supabase)) integrations.push('supabase');
 
   if (integrations.length === 0) return null;
   integrations.sort();
@@ -95,6 +104,12 @@ function isSentryConfigured(cfg: unknown): boolean {
   if (!cfg || typeof cfg !== 'object') return false;
   const project = (cfg as Record<string, unknown>).project;
   return typeof project === 'string' && project.length > 0;
+}
+
+function isSupabaseConfigured(cfg: unknown): boolean {
+  if (!cfg || typeof cfg !== 'object') return false;
+  const ref = (cfg as Record<string, unknown>).project_ref;
+  return typeof ref === 'string' && ref.length > 0;
 }
 
 function buildProjectContext(rootPath: string, manifest: Manifest): ProjectContext {
@@ -211,5 +226,16 @@ function renderConnectorLines(manifest: Manifest): string[] {
       lines.push(`- sentry: detected — please add \`connectors.sentry.project\` (your Sentry project slug) to \`.company-brain/manifest.yaml\``);
     }
   }
+
+  const supabase = connectors.supabase as Record<string, unknown> | undefined;
+  if (supabase) {
+    const ref = typeof supabase.project_ref === 'string' ? supabase.project_ref : null;
+    if (ref) {
+      lines.push(`- supabase: project_ref=\`${ref}\` (use the @supabase MCP)`);
+    } else {
+      lines.push(`- supabase: detected — please add \`connectors.supabase.project_ref\` to \`.company-brain/manifest.yaml\``);
+    }
+  }
+
   return lines;
 }
