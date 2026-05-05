@@ -25,16 +25,18 @@ Otherwise continue.
 
 ## Step 2 — Determine which connectors need attention
 
-Read the current state of the manifest to see what's already configured:
+Read both the **manifest** (per-project state) and the **global MCP registration list**. A connector is only "fully configured" when BOTH are in place.
 
 ```bash
 cat "$PWD/.company-brain/manifest.yaml"
+claude mcp list
 ```
 
-For each connector in the supported list (currently: **sentry**, **supabase**), evaluate against the manifest:
+For each connector in the supported list (currently: **sentry**, **supabase**), evaluate against the union:
 
-- **Already fully configured** — `connectors.<name>` has all required scope keys (Sentry: `project`; Supabase: `project_ref`). Tell the user: *"<name> is already configured for this project. Skipping."* Move to the next connector.
-- **Auto-detected but needs scope** — `connectors.<name>.auto_detected: true` is set but the scope key is missing. Skip the "do you want this?" question and go straight to configuring (Step 3).
+- **Fully configured** — manifest has all required scope keys (Sentry: `project`; Supabase: `project_ref`) AND `claude mcp list` shows the corresponding MCP server registered. Tell the user: *"<name> is already configured for this project. Skipping."* Move to the next connector.
+- **Manifest scope set but MCP not registered globally** — this can happen when `auto_detected: true` populated the manifest from `.env` but the user hasn't run `claude mcp add` yet. Tell the user: *"<name> manifest scope is set (e.g. project_ref=...), but the global MCP isn't registered yet. Want to register it now? (y/n)"*. If yes, run Step 3 starting from the global-registration substep (3a) — but skip the scope question since we already have it from the manifest. If no, skip and warn that `@<name>` queries won't work until they register.
+- **Auto-detected but no scope** — `connectors.<name>.auto_detected: true` is set but the scope key is missing. Skip the "do you want this?" question and go straight to configuring (Step 3 fully).
 - **Not configured and not auto-detected** — ask the user: *"Do you want to wire <name> for this project? (y/n)"*. If yes, proceed to Step 3. If no, skip.
 
 Process connectors in this order: **sentry**, then **supabase**. (Roadmap: posthog, notion, gmail, gcal, drive, ga.)
