@@ -54,10 +54,11 @@ claude
 
 That's it. Future sessions in the project auto-load the digest at session start.
 
-### Re-running
+### Re-running and inspecting
 
 - `/company-brain:setup` is idempotent — re-run anytime to add more connectors, update scopes, or reconfigure.
 - `/company-brain:init` is the non-interactive refresh — use it after manually editing `.company-brain/manifest.yaml`.
+- `/company-brain:status` is a read-only report — shows which connectors are wired (✓), partially configured (⚠), or not yet set up (○), plus what's on the roadmap. Use this when you want to answer "what does this project's brain know about, and what could it know that I haven't wired?"
 
 ## Supported connectors
 
