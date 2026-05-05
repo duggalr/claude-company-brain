@@ -54,11 +54,18 @@ claude
 
 That's it. Future sessions in the project auto-load the digest at session start.
 
-### Re-running and inspecting
+### The full slash command set
 
-- `/company-brain:setup` is idempotent — re-run anytime to add more connectors, update scopes, or reconfigure.
-- `/company-brain:init` is the non-interactive refresh — use it after manually editing `.company-brain/manifest.yaml`.
-- `/company-brain:status` is a read-only report — shows which connectors are wired (✓), partially configured (⚠), or not yet set up (○), plus what's on the roadmap. Use this when you want to answer "what does this project's brain know about, and what could it know that I haven't wired?"
+| Command | Purpose | Modifies state? |
+|---|---|---|
+| `/company-brain:setup` | First-time setup or add more — walks through every supported connector interactively | Yes |
+| `/company-brain:connect <name>` | Targeted: connect just one connector (e.g. `/company-brain:connect supabase`) | Yes |
+| `/company-brain:init` | Non-interactive refresh — re-runs detection, rewrites manifest auto-detect signals, refreshes facts. Use after manually editing the manifest. | Yes |
+| `/company-brain:status` | Read-only report — shows ✓ wired / ⚠ partial / ○ not configured for each supported connector + roadmap | No |
+
+Typical flow for a new project: `/company-brain:setup` → answer prompts → done.
+
+Typical flow when adding one connector to an existing brain: `/company-brain:status` to see what's missing, then `/company-brain:connect <name>` to wire it.
 
 ## Supported connectors
 
