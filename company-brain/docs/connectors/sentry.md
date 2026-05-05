@@ -16,8 +16,8 @@ This walks you through both pieces in one flow:
 
 After running it once per machine + per project, you'll need to do two things manually one time:
 
-- **`/mcp`** — opens browser for Sentry OAuth, authorize once, token caches to `~/.sentry/mcp.json`.
-- **`/reload-plugins`** (or just open a fresh session) — so the running session picks up the new MCP.
+- **Fully restart Claude Code** (`/exit`, then `claude` again). User-scope MCPs added via the CLI are only loaded at session boot — `/reload-plugins` reloads plugin-distributed MCPs but does *not* pick up CLI-registered user-scope ones.
+- **`/mcp`** in the fresh session — find `sentry` in the list (will show `! Needs authentication`), press Enter, choose Authenticate. Browser opens for OAuth. Token caches to `~/.sentry/mcp.json`.
 
 Then a brand-new Claude Code session in that project will:
 - See the Sentry scope in its SessionStart digest

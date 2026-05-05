@@ -73,10 +73,10 @@ If `claude mcp list` still doesn't show sentry, surface the error and stop. Don'
 
 Tell the user:
 
-*"Sentry MCP is registered globally at user scope. **Two more things you need to do (manually, after this command finishes):***
+*"Sentry MCP is registered globally at user scope. **Two follow-ups you need to do manually after this command finishes:***
 
-> *1. Run `/mcp` in any Claude Code session — your browser will open for OAuth, you authorize once, the token caches to `~/.sentry/mcp.json`.*
-> *2. Run `/reload-plugins` (or just open a fresh session) so the new MCP is loaded.*
+> *1. **Fully restart your Claude Code session** (`/exit`, then `claude` again). User-scope MCPs added via `claude mcp add` are only loaded at session boot — `/reload-plugins` only handles plugin-distributed MCPs, not CLI-registered user-scope ones. Different code path.*
+> *2. In the fresh session, run `/mcp`, find `sentry` in the list (it'll show `! Needs authentication`), press Enter, choose Authenticate. Browser opens, you authorize the `personal-ssp` org once, token caches to `~/.sentry/mcp.json`.*
 
 *Both of these need to happen once. After that, Sentry just works in any session."*
 
@@ -134,9 +134,9 @@ Show the user the markdown summary. They should see:
 
 Tell the user:
 
-*"Sentry is now wired for this project. Two follow-ups:*
-> *1. If you haven't yet, run `/mcp` in this session (or any session) and authorize Sentry's OAuth flow. This is one-time.*
-> *2. Run `/reload-plugins` (or open a fresh session) so this session picks up the new MCP.*
+*"Sentry is now wired for this project. Two follow-ups (one-time, only if you haven't done them already):*
+> *1. **Fully restart Claude Code** — `/exit` and then `claude` again. The new user-scope MCP only appears in fresh sessions; `/reload-plugins` is not enough.*
+> *2. In the fresh session, run `/mcp`, find `sentry`, hit Enter, choose Authenticate, complete OAuth in your browser.*
 
 *Then ask things like 'What are the latest unresolved Sentry issues?' — Claude will scope the call to `<the-project-slug-the-user-gave>` automatically via the digest."*
 
