@@ -5,10 +5,12 @@ disable-model-invocation: true
 
 You are running the Company Brain "add connector" flow. Your job is to interactively walk the user through configuring a connector at **two levels**:
 
-1. **Global** — the MCP server in `~/.claude/settings.json` (one-time per machine, per connector)
-2. **Per-project** — the scope in `<project-root>/.company-brain/manifest.yaml` (per project)
+1. **Global** — register the MCP server with Claude Code via the `claude mcp add` CLI (one-time per machine, per connector). Stored at user scope so it works across all the user's projects.
+2. **Per-project** — the scope in `<project-root>/.company-brain/manifest.yaml` (per project).
 
-Both levels need to be set up for a connector to actually work. You handle both. The user does NOT edit any file by hand.
+You handle both. The user does not edit any file by hand and does not run any CLI command themselves — you run them via the Bash tool, the user just answers questions.
+
+---
 
 ## Step 0: Identify the connector
 
@@ -25,42 +27,63 @@ If they picked `sentry`, proceed to the Sentry recipe below.
 
 ## Recipe: Sentry
 
-### Step 1 — Global MCP setup in `~/.claude/settings.json`
+### Step 1 — Register Sentry MCP globally via `claude mcp add`
 
-**Read** `~/.claude/settings.json` using the Read tool. The file may not exist — that's fine, treat it as empty `{}`.
+Sentry's MCP is HTTP-transport with OAuth. We register it at user scope so it's available in all the user's projects.
 
-Check whether the file has `mcpServers.sentry` already.
+#### 1a. Check if it's already registered
 
-**Case A — Sentry MCP already configured globally:**
-Tell the user: *"Sentry MCP is already configured globally (`<the existing url>`). Skipping global setup."* Move on to Step 2.
+Run:
 
-**Case B — Sentry MCP not yet configured globally:**
+```bash
+claude mcp list
+```
 
-Ask the user: *"What's your Sentry organization slug? (find it at sentry.io → Organization Settings → URL slug, e.g. `duggalr`)"*. Wait for their answer.
+Look at the output. If a server named `sentry` is already in the list (with type `http`), tell the user: *"Sentry MCP is already registered globally. Skipping global setup."* and move on to Step 2.
 
-Now write the updated `~/.claude/settings.json`:
+If `sentry` is not in the list, proceed.
 
-- If the file did not exist, create it with this exact content (replacing `<org-slug>` with what the user gave you):
-  ```json
-  {
-    "mcpServers": {
-      "sentry": {
-        "url": "https://mcp.sentry.dev/mcp/<org-slug>"
-      }
-    }
-  }
-  ```
-- If the file existed, MERGE the new entry into it. **Preserve every other existing key and value at every level.** Specifically:
-  - If `mcpServers` exists, add `sentry` to it (preserving any other entries inside `mcpServers`).
-  - If `mcpServers` does not exist, add it as a new top-level key.
-  - Do not change indentation or formatting of unrelated content if you can avoid it.
-  - Use the Read tool first (Edit will require this anyway), then either Edit (preferred for surgical changes) or Write (if rewriting the whole file is cleaner because the structure was complex).
+#### 1b. Ask for the user's Sentry org slug
 
-Tell the user: *"Added Sentry MCP to your global Claude Code config. The browser will open for OAuth the first time you call a Sentry tool. To pick up the new MCP, run `/reload-plugins` after this command finishes."*
+Ask the user: *"What's your Sentry organization slug? (find it at sentry.io → Organization Settings → URL slug, e.g. `personal-ssp`. The MCP URL will scope to this org.)"*
+
+Wait for their answer. Sanity-check it: an org slug is lowercase alphanumeric with hyphens, no spaces, no slashes.
+
+#### 1c. Register the MCP via the CLI
+
+Run:
+
+```bash
+claude mcp add --transport http --scope user sentry "https://mcp.sentry.dev/mcp/<their-org-slug>"
+```
+
+Substitute the user's slug into the URL. Use the Bash tool — the user will be prompted to approve.
+
+Verify the result by running:
+
+```bash
+claude mcp list
+```
+
+The output should now include a `sentry` row with type `http` and scope `user`. Show the user the new line so they know it's registered.
+
+If `claude mcp list` still doesn't show sentry, surface the error and stop. Don't try to fix it by editing `~/.claude.json` or `~/.claude/settings.json` directly — those file-level edits are version-fragile and rejected by current Claude Code's schema. The CLI is the supported interface.
+
+#### 1d. Tell the user about OAuth
+
+Tell the user:
+
+*"Sentry MCP is registered globally at user scope. **Two more things you need to do (manually, after this command finishes):***
+
+> *1. Run `/mcp` in any Claude Code session — your browser will open for OAuth, you authorize once, the token caches to `~/.sentry/mcp.json`.*
+> *2. Run `/reload-plugins` (or just open a fresh session) so the new MCP is loaded.*
+
+*Both of these need to happen once. After that, Sentry just works in any session."*
 
 ### Step 2 — Per-project scope in `.company-brain/manifest.yaml`
 
 Use the Bash tool to confirm a brain exists at the user's current project root:
+
 ```bash
 test -f "$PWD/.company-brain/manifest.yaml" && echo "YES" || echo "NO"
 ```
@@ -71,12 +94,12 @@ test -f "$PWD/.company-brain/manifest.yaml" && echo "YES" || echo "NO"
 
 **Case A — Sentry already scoped for this project:**
 Tell the user: *"Sentry is already configured for this project (project=`<the existing slug>`). Update it?"* Wait for their answer (y/n).
-- If `n`: skip the rest of Step 2 and go to Step 3.
+- If `n`: skip the rest of Step 2, go to Step 3.
 - If `y`: continue to ask for the new slug.
 
 **Case B — Sentry not yet scoped for this project (or user said yes to update):**
 
-Ask: *"What's the Sentry project slug for this project? (find it in the URL of any issue at sentry.io, e.g. `ai-birthday-frontend`)"*. Wait for the answer.
+Ask: *"What's the Sentry project slug for this project? (find it in the URL of any issue at sentry.io, e.g. `joygram-io-backend`)"*. Wait for the answer.
 
 Now edit `<project-root>/.company-brain/manifest.yaml` using the Edit tool to add or update the `connectors.sentry.project` field. **Preserve all other existing manifest content.** The result should look like:
 
@@ -104,14 +127,17 @@ npx tsx ${CLAUDE_PLUGIN_ROOT}/scripts/init.ts "$PWD"
 ```
 
 Show the user the markdown summary. They should see:
-- A `Connectors detected:` (or similar) section in the summary mentioning Sentry with the project slug
+- A `Connectors detected:` section in the summary mentioning Sentry with the project slug
 - A new `active_integrations` fact under the project entity
 
-### Step 4 — Confirm + tell user what's next
+### Step 4 — Wrap up
 
-Wrap up:
+Tell the user:
 
-- If Step 1 newly added Sentry to global config: *"Run `/reload-plugins` to pick up the new MCP, then open a fresh Claude Code session in this directory and try asking: 'What are the latest unresolved Sentry issues?'. The browser will open once for OAuth on first use."*
-- If Step 1 was skipped (already global): *"Sentry is wired for this project. Open a fresh Claude Code session here and try asking: 'What are the latest unresolved Sentry issues?'."*
+*"Sentry is now wired for this project. Two follow-ups:*
+> *1. If you haven't yet, run `/mcp` in this session (or any session) and authorize Sentry's OAuth flow. This is one-time.*
+> *2. Run `/reload-plugins` (or open a fresh session) so this session picks up the new MCP.*
 
-If anything in Steps 1–3 errored, surface the full error and stop.
+*Then ask things like 'What are the latest unresolved Sentry issues?' — Claude will scope the call to `<the-project-slug-the-user-gave>` automatically via the digest."*
+
+If anything in Steps 1–3 errored, surface the full error and stop. Don't try to recover by editing `~/.claude.json` or `~/.claude/settings.json` directly — that's version-fragile. Better to bubble up the error and let the user re-run after addressing it.
