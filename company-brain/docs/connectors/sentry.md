@@ -1,70 +1,70 @@
-# Sentry MCP — one-command setup
+# Sentry
 
-Company Brain doesn't host the Sentry MCP — it points Claude Code at Sentry's official one (`mcp.sentry.dev`). You configure it once globally; the plugin handles per-project scoping.
+Adds Sentry as a live MCP connector. Claude can read recent issues, error trends, and stack traces for the project's Sentry project, scoped automatically per project.
 
-The fastest way to set everything up is the bundled slash command:
+## Set it up
 
+The fastest way is the unified setup command — it asks the right questions and runs the right commands:
+
+```text
+/company-brain:setup
 ```
-/company-brain:add-connector sentry
-```
 
-This walks you through both pieces in one flow:
+When it gets to Sentry, it'll:
 
-1. Registers `sentry` as an HTTP MCP at user scope via `claude mcp add` (asks for your Sentry org slug, runs the right CLI command for you).
-2. Adds `connectors.sentry.project` to the current project's `.company-brain/manifest.yaml` (asks for the project slug).
-3. Re-runs init so the `active_integrations` fact gets emitted.
+1. Run `claude mcp list` to check if Sentry is already registered globally. If not, ask for your Sentry **org slug** and run `claude mcp add --transport http --scope user sentry "https://mcp.sentry.dev/mcp/<org-slug>"`.
+2. Read your project's `.company-brain/manifest.yaml`. If Sentry's project scope isn't set, ask for the **project slug** and edit the manifest to add `connectors.sentry.project: <slug>`.
+3. Re-run init so the `active_integrations` fact gets emitted.
+4. Tell you to `/exit`, restart Claude Code, then run `/mcp` to authenticate.
 
-After running it once per machine + per project, you'll need to do two things manually one time:
+## Final manual step (one-time, after setup)
 
-- **Fully restart Claude Code** (`/exit`, then `claude` again). User-scope MCPs added via the CLI are only loaded at session boot — `/reload-plugins` reloads plugin-distributed MCPs but does *not* pick up CLI-registered user-scope ones.
-- **`/mcp`** in the fresh session — find `sentry` in the list (will show `! Needs authentication`), press Enter, choose Authenticate. Browser opens for OAuth. Token caches to `~/.sentry/mcp.json`.
+User-scope MCPs added via `claude mcp add` are only loaded at session boot, not at `/reload-plugins`. So:
 
-Then a brand-new Claude Code session in that project will:
-- See the Sentry scope in its SessionStart digest
-- Be able to call `@sentry` tools scoped to your project
+1. `/exit` your current Claude Code session.
+2. Start a fresh one: `claude` (in any terminal, in any project).
+3. In the fresh session: `/mcp`. Find `sentry` (will show `! Needs authentication`). Press Enter → Authenticate → browser opens for OAuth → log into Sentry → authorize the org → close the redirect tab.
+4. Run `claude mcp list` to confirm `sentry` shows `✓ Connected` instead of `! Needs authentication`.
 
-Ask things like *"What are the latest unresolved Sentry issues?"* — Claude calls the MCP with the right project filter automatically.
+The OAuth token caches to `~/.sentry/mcp.json` and is reused across all future sessions.
+
+## Use it
+
+In any Claude Code session in a project that has Sentry configured (i.e. its manifest has `connectors.sentry.project: <slug>`), the SessionStart digest tells Claude what scope to use. Then ask things like:
+
+- *"What are the latest unresolved Sentry issues for this project?"*
+- *"Show me the top 5 errors in the last 24 hours."*
+- *"Has there been a spike in any error in the past week?"*
+
+Claude calls the `sentry` MCP scoped to your project's slug automatically.
 
 ## What gets written, where
 
-The CLI command takes care of registering the MCP. Under the hood it stores it in `~/.claude.json` at user scope (don't edit that file directly — Claude Code's schema is strict and version-dependent; always use `claude mcp add` / `claude mcp remove`).
+| File | Scope | Written by | What |
+|---|---|---|---|
+| `~/.claude.json` | per-machine, all projects | `claude mcp add` CLI | The Sentry MCP entry under user-scope `mcpServers`. Don't edit by hand — Claude Code's schema is version-fragile. |
+| `<project-root>/.company-brain/manifest.yaml` | per project | `/company-brain:setup` (Edit tool) | `connectors.sentry.project: <slug>` |
+| `<project-root>/.company-brain/facts.sqlite` | per project | `init` script | A row: `entity=<project>`, `attribute=active_integrations`, `value=sentry,...` |
+| `~/.sentry/mcp.json` | per-machine | Sentry MCP itself, on first OAuth | Cached OAuth token |
 
-`<project-root>/.company-brain/manifest.yaml` (this project only) gets:
+## Updating / removing
 
-```yaml
-connectors:
-  sentry:
-    project: <your-sentry-project-slug>
-```
-
-## What the slash command actually runs
-
-For curiosity / debugging — these are the commands the slash command runs on your behalf:
+To **change the org slug** (e.g. fix a typo): there's no in-place edit; remove and re-add.
 
 ```bash
-# 1. List existing MCPs to check whether sentry is already registered
-claude mcp list
-
-# 2. If not, register it
-claude mcp add --transport http --scope user sentry "https://mcp.sentry.dev/mcp/<your-org-slug>"
-
-# 3. Verify
-claude mcp list
+claude mcp remove sentry
+claude mcp add --transport http --scope user sentry "https://mcp.sentry.dev/mcp/<correct-slug>"
 ```
 
-You can run these manually if you prefer, then come back and run `/company-brain:add-connector sentry` to do just the per-project portion (it'll detect Sentry's already registered globally and skip Step 1).
+To **change the per-project scope**: re-run `/company-brain:setup`. It'll detect the existing scope and ask if you want to update.
 
-## Manual edits (rare — prefer the slash command)
+To **reset OAuth** (e.g. switching Sentry accounts):
 
-If you absolutely want to bypass the slash command:
+```bash
+rm ~/.sentry/mcp.json
+```
 
-- Run `claude mcp add --transport http --scope user sentry "https://mcp.sentry.dev/mcp/<your-org-slug>"` from any shell.
-- Add `connectors.sentry.project: <slug>` to `.company-brain/manifest.yaml` by hand.
-- Re-run `/company-brain:company-brain-init` to refresh facts.
-- Run `/mcp` to authorize OAuth.
-- Run `/reload-plugins`.
-
-The slash command exists to spare you all of this.
+The next Sentry call re-prompts the browser.
 
 ## Multi-org Sentry accounts
 
@@ -75,25 +75,9 @@ claude mcp add --transport http --scope user sentry-personal "https://mcp.sentry
 claude mcp add --transport http --scope user sentry-work     "https://mcp.sentry.dev/mcp/acme-co"
 ```
 
-(Per-project, the plugin assumes a single MCP named `sentry` for v1; multi-org alias support is on the roadmap if it becomes a real need.)
+(Per-project, the plugin's setup command currently assumes a single MCP named `sentry`. Multi-org alias support is on the roadmap.)
 
-## Removing or updating
+## Why these patterns
 
-Claude Code doesn't have an in-place update for MCPs. To change the URL (e.g. fix a typo in your org slug), remove and re-add:
-
-```bash
-claude mcp remove sentry
-claude mcp add --transport http --scope user sentry "https://mcp.sentry.dev/mcp/<correct-slug>"
-```
-
-## Resetting OAuth
-
-```bash
-rm ~/.sentry/mcp.json
-```
-
-The next Sentry call re-prompts the browser.
-
-## Why this changed since earlier docs
-
-In earlier Claude Code versions, the recommendation was to edit `~/.claude/settings.json` directly with a top-level `mcpServers` key. **That is no longer accepted** in Claude Code 2.1.126 — the schema rejects it. The current canonical interface is the `claude mcp add` CLI, which writes to `~/.claude.json` (different file) under user scope. The slash command uses the CLI for forward-compatibility — even if Claude Code changes the underlying file format again, the CLI surface should remain stable.
+- **`claude mcp add` not editing `settings.json` directly** — Claude Code 2.1.126's schema rejects top-level `mcpServers` in `~/.claude/settings.json`. The CLI writes to `~/.claude.json` instead and is the supported interface across versions.
+- **Full session restart for OAuth** — user-scope MCPs are loaded at session boot from `~/.claude.json`. `/reload-plugins` only reloads plugin-distributed MCPs, not user-scope CLI ones.
