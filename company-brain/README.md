@@ -64,7 +64,7 @@ That's it. Future sessions in the project auto-load the digest at session start.
 | Connector | Status | Setup details |
 |---|---|---|
 | **Sentry** | ✅ working | [docs/connectors/sentry.md](docs/connectors/sentry.md) |
-| Supabase | 🛣 roadmap | — |
+| **Supabase** | ✅ working | [docs/connectors/supabase.md](docs/connectors/supabase.md) |
 | PostHog | 🛣 roadmap | — |
 | Notion | 🛣 roadmap | — |
 | Gmail | 🛣 roadmap | — |
@@ -99,8 +99,9 @@ Implementation plans live at [`../plans/`](../plans/).
 | 1.5 — Multi-repo project root (manifest + ProjectContext refactor + sub-entity naming) | ✅ shipped |
 | 2 — SessionStart digest (auto-injects project context at every session start) | ✅ shipped |
 | 4 Task 1 — Sentry MCP integration (interactive setup via `/company-brain:setup`) | ✅ shipped |
+| 4 Task 2 — Supabase MCP integration (PAT-based auth, project-ref scoping) | ✅ shipped |
 | 3 — `/review` UX (interactive contradiction loop) | 🛣 next |
-| 4 Tasks 2+ — Supabase, PostHog, Notion, Gmail, GCal, Drive, GA4 | 🛣 incremental |
+| 4 Tasks 3+ — PostHog, Notion, Gmail, GCal, Drive, GA4 | 🛣 incremental |
 | 5 — Free-text / notes side (chunks, embeddings, BM25) | 🛣 |
 | 6 — Local MCP server exposing brain to Claude as tools | 🛣 |
 | 7 — LLM extractor bridge (prose → structured fact proposals) | 🛣 |
