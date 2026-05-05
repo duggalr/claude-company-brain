@@ -36,12 +36,54 @@ Do these steps **before** running `/company-brain:setup` for GA4. The slash comm
 
 ### 5. Grant the service account access to your GA4 property
 
+⚠️ **Heads up — Google has tightened this and the GA4 UI may reject service-account emails.** If you see *"This email doesn't match a Google Account"* when you try to add the service account in the GA4 UI, you'll need to use the API fallback below instead. This isn't your fault — it's a recent Google policy change with no UI workaround.
+
+**Try the UI first:**
+
 1. Go to https://analytics.google.com/.
 2. **Admin → Property → Property access management**.
 3. Click **+ → Add user**.
 4. Email: paste the service account email from Step 4.
 5. Role: **Viewer** (read-only is enough; the MCP doesn't need write access).
 6. Save.
+
+**If the UI rejects with "This email doesn't match a Google Account":** use the API fallback instead.
+
+#### Fallback: API-based access binding (using OAuth Playground)
+
+The GA4 Admin API can grant access bindings even when the UI refuses. Use the **v1alpha** endpoint specifically — Google's published v1beta path 404s for `accessBindings.create` despite the docs.
+
+1. Open https://developers.google.com/oauthplayground/ (Google's OAuth Playground — uses a Google-verified developer client with the right scope permissions).
+2. In **Step 1 — Select & authorize APIs**, paste this scope into the input box: `https://www.googleapis.com/auth/analytics.manage.users`.
+3. Click **Authorize APIs**. Sign in as the Google account that owns/admins the GA4 property. Approve the consent screen.
+4. In **Step 2**, click **Exchange authorization code for tokens**. Copy the **Access token**.
+5. In a terminal, run (substituting your property ID, service account email, and access token):
+
+   ```bash
+   curl -X POST \
+     "https://analyticsadmin.googleapis.com/v1alpha/properties/<PROPERTY_ID>/accessBindings" \
+     -H "Authorization: Bearer <ACCESS_TOKEN>" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "user": "<service-account-email>",
+       "roles": ["predefinedRoles/viewer"]
+     }'
+   ```
+
+   Note: `v1alpha` (not `v1beta`). The published v1beta endpoint returns an HTML 404 from Google's edge gateway — the route only exists at v1alpha. There's no public note about this; it's a published-docs bug.
+
+6. A 200 OK response with an `accessBindings/...` resource means access is granted. Verify by GET-ing it:
+
+   ```bash
+   curl -H "Authorization: Bearer <ACCESS_TOKEN>" \
+     "https://analyticsadmin.googleapis.com/v1alpha/properties/<PROPERTY_ID>/accessBindings"
+   ```
+
+   You should see your service account in the list with `predefinedRoles/viewer`.
+
+The OAuth Playground access token expires in ~1 hour — but you only need it for this one-time grant. Once the binding is created, the service account JSON works forever (until you rotate it).
+
+> Don't try `gcloud auth application-default login --scopes=...` for this — gcloud's well-known OAuth client has a scope allowlist that doesn't include `analytics.edit` or `analytics.manage.users` for end users. You'll get `invalid_scope` or "This app is blocked." OAuth Playground works because it's a Google-verified developer client. Use it for this step specifically.
 
 ### 6. Note your GA4 Property ID
 
@@ -60,7 +102,7 @@ GOOGLE_APPLICATION_CREDENTIALS=/Users/you/.config/ga4-service-account.json
 
 (`.env` should be gitignored, of course — the service account JSON path is sensitive context.)
 
-### 8. (Required) Python 3.10+ on your PATH
+### 8. (Required) Python 3.10+ + a virtual environment
 
 The GA4 MCP runs as a Python subprocess. Confirm:
 
@@ -69,6 +111,15 @@ python3 --version    # 3.10 or newer
 ```
 
 If you're on macOS without a recent Python, install via `brew install python@3.12` or similar.
+
+**Create a dedicated venv** (recommended — installing this MCP into system Python pollutes your global Python and can break future installs):
+
+```bash
+python3 -m venv ~/.venvs/ga4-mcp
+~/.venvs/ga4-mcp/bin/pip install google-analytics-mcp
+```
+
+The venv lives at `~/.venvs/ga4-mcp/`. The MCP entry point is the console script at `~/.venvs/ga4-mcp/bin/ga4-mcp-server` (a real binary you can invoke directly — no `-m` magic needed).
 
 ---
 
@@ -80,18 +131,19 @@ If you're on macOS without a recent Python, install via `brew install python@3.1
 
 When it gets to GA4, it'll:
 
-1. Confirm you've done the prerequisites above. If not, it stops and tells you to come back when ready.
-2. Install the Python MCP package: `python3 -m pip install google-analytics-mcp`.
-3. Auto-detect (or ask for) your `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS` path.
-4. Run:
+1. Confirm you've done the prerequisites above (venv created, JSON downloaded, access binding granted, property ID known). If not, it stops and tells you to come back when ready.
+2. Auto-detect (or ask for) your `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS` path.
+3. Run:
    ```bash
    claude mcp add ga4-analytics --scope user --transport stdio \
      --env GOOGLE_APPLICATION_CREDENTIALS="/path/to/key.json" \
      --env GA4_PROPERTY_ID="123456789" \
-     -- python3 -m google_analytics_mcp
+     -- ~/.venvs/ga4-mcp/bin/ga4-mcp-server
    ```
-5. Edit `.company-brain/manifest.yaml` to record `connectors.ga4.{property_id, service_account_path}`.
-6. Tell you to `/exit` and restart so the MCP loads.
+4. Edit `.company-brain/manifest.yaml` to record `connectors.ga4.{property_id, service_account_path}`.
+5. Tell you to `/exit` and restart so the MCP loads.
+
+**Note on the entry point:** the published docs sometimes say to run `python3 -m google_analytics_mcp`. That's wrong — the package's installed module name is `ga4_mcp` (no underscore-prefix), and the cleanest invocation is the console script `ga4-mcp-server` shipped with the package (lives in `<venv>/bin/`).
 
 ## Use it
 
@@ -130,10 +182,14 @@ The plugin's setup command assumes a single MCP named `ga4-analytics` for v1.
 
 ## Common issues
 
-- **"Permission denied" or "User does not have access to property"**: the service account email isn't added as a Viewer on the GA4 property (Step 5 of prerequisites). Double-check.
+- **GA4 UI says "This email doesn't match a Google Account"** when adding the service account: this is a recent Google policy tightening. Use the v1alpha API fallback in Step 5 of prerequisites — the GA4 UI path is broken for service-account emails.
+- **`ModuleNotFoundError: google_analytics_mcp`** when the MCP starts: you tried to invoke `python3 -m google_analytics_mcp`. That's wrong — the actual module is `ga4_mcp`, but the simpler fix is to use the console script `<venv>/bin/ga4-mcp-server` directly (which is what the slash command does).
+- **`pip install` fails or pollutes system Python**: you're not using a venv. Create one: `python3 -m venv ~/.venvs/ga4-mcp && ~/.venvs/ga4-mcp/bin/pip install google-analytics-mcp`.
+- **gcloud auth says "invalid_scope" or "This app is blocked"** when granting access via gcloud: don't use `gcloud auth application-default login --scopes=...` for this. Its OAuth client has a scope allowlist that excludes the analytics edit scopes for end users. Use **OAuth Playground** instead (Step 5 fallback above) — it works because it's a Google-verified developer client.
+- **Google's v1beta accessBindings endpoint returns HTML 404**: the route doesn't exist at v1beta despite the published docs. Use **v1alpha** (`https://analyticsadmin.googleapis.com/v1alpha/properties/<id>/accessBindings`). Same property, same token, just the alpha path.
+- **"Permission denied" or "User does not have access to property"** from the MCP at runtime: the service account binding wasn't actually created. Verify with `curl ... v1alpha/.../accessBindings` (the GET form from Step 5 fallback).
 - **"Property not found" or empty results**: you used the Measurement ID (`G-XXX`) instead of the numeric Property ID. Use the numeric one.
-- **`ModuleNotFoundError: google_analytics_mcp`**: the Python package didn't install. Run `python3 -m pip install google-analytics-mcp` manually.
-- **Path expansion**: env vars like `$HOME` may not expand in the Claude Code MCP runtime — use absolute paths in `claude mcp add --env` (e.g. `/Users/you/.config/...`, not `~/.config/...`).
+- **Path expansion**: env vars like `$HOME` may not expand in the Claude Code MCP runtime — use absolute paths in `claude mcp add --env` (e.g. `/Users/you/.config/...`, not `~/.config/...`). The same applies to the `ga4-mcp-server` path: use `/Users/you/.venvs/ga4-mcp/bin/ga4-mcp-server` instead of `~/.venvs/...` if invocation fails.
 - **Token rotation**: the service account JSON doesn't expire by default, but if you rotate the key in Google Cloud, you need to update `GOOGLE_APPLICATION_CREDENTIALS` to point at the new file. `claude mcp remove ga4-analytics` and re-add with the new path.
 
 ## Why service account and not OAuth

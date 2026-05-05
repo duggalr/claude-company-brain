@@ -257,23 +257,29 @@ Ask the user: *"GA4 setup requires a Google Cloud service account JSON file and 
 - If user says **no**, tell them: *"Skipping GA4 for now. When you've completed the prerequisites in `docs/connectors/ga4.md`, re-run `/company-brain:setup` and it'll pick up GA4 then."* Continue to Step 4.
 - If user says **yes**, proceed.
 
-#### 3b. Install the GA4 MCP package
+#### 3b. Install the GA4 MCP package into a dedicated venv
 
-Check if already installed:
-
-```bash
-python3 -c "import google_analytics_mcp" 2>&1
-```
-
-If it errors with `ModuleNotFoundError`, run:
+First check if the venv already exists:
 
 ```bash
-python3 -m pip install google-analytics-mcp
+test -x ~/.venvs/ga4-mcp/bin/ga4-mcp-server && echo "INSTALLED" || echo "MISSING"
 ```
 
-Tell the user: *"Installed `google-analytics-mcp` Python package."*
+If the output is `INSTALLED`, the package is already installed in the right place. Tell the user: *"GA4 MCP package already installed in `~/.venvs/ga4-mcp/`."*
 
-If it succeeds silently, the package is already there — say *"GA4 MCP package already installed."*
+If the output is `MISSING`, install it now (creates an isolated venv to avoid polluting system Python):
+
+```bash
+python3 -m venv ~/.venvs/ga4-mcp && ~/.venvs/ga4-mcp/bin/pip install google-analytics-mcp
+```
+
+Verify the entry point:
+
+```bash
+ls -la ~/.venvs/ga4-mcp/bin/ga4-mcp-server
+```
+
+It should show an executable file. The MCP entry point is the console script `ga4-mcp-server` shipped with the package — **not** `python3 -m google_analytics_mcp` (that fails because the published docs are wrong about the module name; the actual module is `ga4_mcp`, but the console script bypasses that confusion).
 
 #### 3c. Gather property ID and service account path
 
@@ -286,18 +292,20 @@ Read `.company-brain/manifest.yaml`. Check if `connectors.ga4.property_id` and `
 
 #### 3d. Register the MCP
 
-Run via Bash (substitute the user's values):
+Run via Bash (substitute the user's values; expand `~` in paths to absolute since the MCP runtime may not expand it):
 
 ```bash
 claude mcp add ga4-analytics --scope user --transport stdio \
-  --env GOOGLE_APPLICATION_CREDENTIALS="<service-account-path>" \
+  --env GOOGLE_APPLICATION_CREDENTIALS="<service-account-absolute-path>" \
   --env GA4_PROPERTY_ID="<property-id>" \
-  -- python3 -m google_analytics_mcp
+  -- /Users/<USERNAME>/.venvs/ga4-mcp/bin/ga4-mcp-server
 ```
 
 (Note the `--` separator before the command for stdio MCPs — that distinguishes flags from the subprocess arguments.)
 
 Verify with `claude mcp list`. Should show `ga4-analytics` with type `stdio`.
+
+If the user reports the GA4 UI rejected their service-account email (Step 5 of prerequisites threw "doesn't match a Google Account"), point them at the **v1alpha API fallback** section of `docs/connectors/ga4.md` and stop — they need to complete the access binding before the MCP can work.
 
 #### 3e. Per-project manifest
 
