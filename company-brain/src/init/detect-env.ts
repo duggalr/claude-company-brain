@@ -26,6 +26,29 @@ const SUPABASE_URL_KEYS = [
   'PUBLIC_SUPABASE_URL',
 ];
 
+const POSTHOG_KEYS = [
+  'POSTHOG_API_KEY',
+  'POSTHOG_KEY',
+  'NEXT_PUBLIC_POSTHOG_KEY',
+  'VITE_POSTHOG_KEY',
+  'PUBLIC_POSTHOG_KEY',
+  'NEXT_PUBLIC_POSTHOG_HOST',
+];
+
+const GITHUB_TOKEN_KEYS = [
+  'GITHUB_TOKEN',
+  'GITHUB_PAT',
+  'GH_TOKEN',
+];
+
+const GA4_KEYS = [
+  'GA4_PROPERTY_ID',
+  'GOOGLE_APPLICATION_CREDENTIALS',
+];
+
+const GA4_PROPERTY_ID_KEYS = ['GA4_PROPERTY_ID'];
+const GA4_SERVICE_ACCOUNT_KEYS = ['GOOGLE_APPLICATION_CREDENTIALS'];
+
 /**
  * Returns true if any of the well-known Sentry DSN env vars is set in any
  * .env file under any of the given paths. Commented-out lines (`#`) are
@@ -55,6 +78,49 @@ export function extractSupabaseProjectRef(searchPaths: string[]): string | null 
     if (ref) return ref;
   }
   return null;
+}
+
+/**
+ * Returns true if any well-known PostHog env var is set in any .env file
+ * under any of the given paths.
+ */
+export function detectPosthogFromEnv(searchPaths: string[]): boolean {
+  return scanEnvFiles(searchPaths, POSTHOG_KEYS).length > 0;
+}
+
+/**
+ * Returns true if any well-known GitHub token env var is set in any .env file
+ * under any of the given paths.
+ */
+export function detectGithubFromEnv(searchPaths: string[]): boolean {
+  return scanEnvFiles(searchPaths, GITHUB_TOKEN_KEYS).length > 0;
+}
+
+/**
+ * Returns true if any well-known GA4 env var is set in any .env file
+ * under any of the given paths.
+ */
+export function detectGa4FromEnv(searchPaths: string[]): boolean {
+  return scanEnvFiles(searchPaths, GA4_KEYS).length > 0;
+}
+
+/**
+ * Scans .env files for GA4_PROPERTY_ID and returns the first value found,
+ * or null if not present.
+ */
+export function extractGa4PropertyId(searchPaths: string[]): string | null {
+  const matches = scanEnvFiles(searchPaths, GA4_PROPERTY_ID_KEYS);
+  return matches.length > 0 ? matches[0] : null;
+}
+
+/**
+ * Scans .env files for GOOGLE_APPLICATION_CREDENTIALS and returns the first
+ * value found, or null if not present. Shell-style paths (e.g. $HOME/...) are
+ * passed through as-is; the MCP handles expansion at runtime.
+ */
+export function extractGa4ServiceAccountPath(searchPaths: string[]): string | null {
+  const matches = scanEnvFiles(searchPaths, GA4_SERVICE_ACCOUNT_KEYS);
+  return matches.length > 0 ? matches[0] : null;
 }
 
 /**

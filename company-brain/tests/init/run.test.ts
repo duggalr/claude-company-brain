@@ -280,4 +280,233 @@ connectors:
     expect(result.summary).toContain('supabase: detected');
     expect(result.summary).toContain('connectors.supabase.project_ref');
   });
+
+  // PostHog tests
+  it('detects POSTHOG_API_KEY in a repo .env and writes connectors.posthog.auto_detected to manifest', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `POSTHOG_API_KEY=phc_abc123\n`);
+
+    const result = await runInit({ projectPath: tmp });
+    const posthogConfig = result.manifest.connectors?.posthog as Record<string, unknown> | undefined;
+    expect(posthogConfig).toBeDefined();
+    expect(posthogConfig?.auto_detected).toBe(true);
+  });
+
+  it('emits active_integrations with posthog when auto_detected (no project_id required)', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `POSTHOG_API_KEY=phc_abc123\n`);
+
+    await runInit({ projectPath: tmp });
+    const project = basename(tmp);
+    const db = openDb(join(tmp, '.company-brain/facts.sqlite'));
+    const fact = listFacts(db, project).find((f) => f.attribute === 'active_integrations');
+    expect(fact?.value).toContain('posthog');
+  });
+
+  it('emits active_integrations with posthog when project_id is set in manifest', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+
+    await runInit({ projectPath: tmp });
+
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    const project = basename(tmp);
+    writeFileSync(
+      manifestPath,
+      `project: ${project}
+repos:
+  - path: frontend
+    slug: frontend
+connectors:
+  posthog:
+    project_id: my-ph-project
+`
+    );
+
+    await runInit({ projectPath: tmp });
+    const db = openDb(join(tmp, '.company-brain/facts.sqlite'));
+    const fact = listFacts(db, project).find((f) => f.attribute === 'active_integrations');
+    expect(fact?.value).toContain('posthog');
+  });
+
+  it('summary includes posthog: detected line when auto_detected', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `NEXT_PUBLIC_POSTHOG_KEY=phc_xyz\n`);
+
+    const result = await runInit({ projectPath: tmp });
+    expect(result.summary).toContain('posthog: detected');
+    expect(result.summary).toContain('@posthog MCP');
+  });
+
+  // GitHub MCP tests
+  it('detects GITHUB_TOKEN in a repo .env and writes connectors.github.auto_detected to manifest', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `GITHUB_TOKEN=ghp_abc123\n`);
+
+    const result = await runInit({ projectPath: tmp });
+    const githubConfig = result.manifest.connectors?.github as Record<string, unknown> | undefined;
+    expect(githubConfig).toBeDefined();
+    expect(githubConfig?.auto_detected).toBe(true);
+  });
+
+  it('emits active_integrations with github when auto_detected', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `GH_TOKEN=ghp_xyz\n`);
+
+    await runInit({ projectPath: tmp });
+    const project = basename(tmp);
+    const db = openDb(join(tmp, '.company-brain/facts.sqlite'));
+    const fact = listFacts(db, project).find((f) => f.attribute === 'active_integrations');
+    expect(fact?.value).toContain('github');
+  });
+
+  it('summary includes github: detected line when auto_detected', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `GITHUB_PAT=ghp_pat123\n`);
+
+    const result = await runInit({ projectPath: tmp });
+    expect(result.summary).toContain('github: detected');
+    expect(result.summary).toContain('@github MCP');
+  });
+
+  // GA4 tests
+  it('detects GA4_PROPERTY_ID in a repo .env and writes connectors.ga4.auto_detected + property_id to manifest', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `GA4_PROPERTY_ID=123456789\n`);
+
+    const result = await runInit({ projectPath: tmp });
+    const ga4Config = result.manifest.connectors?.ga4 as Record<string, unknown> | undefined;
+    expect(ga4Config).toBeDefined();
+    expect(ga4Config?.auto_detected).toBe(true);
+    expect(ga4Config?.property_id).toBe('123456789');
+  });
+
+  it('detects GOOGLE_APPLICATION_CREDENTIALS and writes service_account_path to manifest', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `GOOGLE_APPLICATION_CREDENTIALS=/path/to/creds.json\n`);
+
+    const result = await runInit({ projectPath: tmp });
+    const ga4Config = result.manifest.connectors?.ga4 as Record<string, unknown> | undefined;
+    expect(ga4Config).toBeDefined();
+    expect(ga4Config?.auto_detected).toBe(true);
+    expect(ga4Config?.service_account_path).toBe('/path/to/creds.json');
+  });
+
+  it('auto-extracts both GA4 fields from env when both are present', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(
+      join(fePath, '.env'),
+      `GA4_PROPERTY_ID=987654321\nGOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json\n`
+    );
+
+    const result = await runInit({ projectPath: tmp });
+    const ga4Config = result.manifest.connectors?.ga4 as Record<string, unknown> | undefined;
+    expect(ga4Config?.property_id).toBe('987654321');
+    expect(ga4Config?.service_account_path).toBe('/tmp/sa.json');
+  });
+
+  it('does NOT emit active_integrations for ga4 when only auto_detected (missing both fields)', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    // Only GOOGLE_APPLICATION_CREDENTIALS set — property_id missing
+    writeFileSync(join(fePath, '.env'), `GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json\n`);
+
+    await runInit({ projectPath: tmp });
+    const project = basename(tmp);
+    const db = openDb(join(tmp, '.company-brain/facts.sqlite'));
+    const fact = listFacts(db, project).find((f) => f.attribute === 'active_integrations');
+    // ga4 shouldn't be in active_integrations since property_id is missing
+    if (fact) {
+      expect(fact.value).not.toContain('ga4');
+    }
+  });
+
+  it('emits active_integrations with ga4 when both property_id and service_account_path are set', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(
+      join(fePath, '.env'),
+      `GA4_PROPERTY_ID=111222333\nGOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json\n`
+    );
+
+    await runInit({ projectPath: tmp });
+    const project = basename(tmp);
+    const db = openDb(join(tmp, '.company-brain/facts.sqlite'));
+    const fact = listFacts(db, project).find((f) => f.attribute === 'active_integrations');
+    expect(fact?.value).toContain('ga4');
+  });
+
+  it('summary includes ga4: detected hint when only auto_detected', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(join(fePath, '.env'), `GA4_PROPERTY_ID=123\n`);
+
+    const result = await runInit({ projectPath: tmp });
+    expect(result.summary).toContain('ga4: detected');
+    expect(result.summary).toContain('connectors.ga4.property_id');
+    expect(result.summary).toContain('connectors.ga4.service_account_path');
+  });
+
+  it('active_integrations is alphabetically ordered across all configured connectors', async () => {
+    const fePath = join(tmp, 'frontend');
+    mkdirSync(join(fePath, '.git'), { recursive: true });
+    writeFileSync(join(fePath, '.git/config'), `[remote "origin"]\n\turl = https://github.com/duggalr/frontend.git\n`);
+    writeFileSync(
+      join(fePath, '.env'),
+      `POSTHOG_API_KEY=phc_abc\nGITHUB_TOKEN=ghp_abc\nGA4_PROPERTY_ID=123\nGOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json\n`
+    );
+
+    // Pre-write a manifest with all connectors fully configured before first runInit
+    // so we get a single combined active_integrations fact
+    mkdirSync(join(tmp, '.company-brain'), { recursive: true });
+    const project = basename(tmp);
+    writeFileSync(
+      join(tmp, '.company-brain/manifest.yaml'),
+      `project: ${project}
+repos:
+  - path: frontend
+    slug: frontend
+connectors:
+  ga4:
+    auto_detected: true
+    property_id: '123'
+    service_account_path: /tmp/sa.json
+  github:
+    auto_detected: true
+  posthog:
+    auto_detected: true
+  sentry:
+    project: my-sentry
+  supabase:
+    project_ref: abc
+`
+    );
+
+    await runInit({ projectPath: tmp });
+    const db = openDb(join(tmp, '.company-brain/facts.sqlite'));
+    const fact = listFacts(db, project).find((f) => f.attribute === 'active_integrations');
+    expect(fact?.value).toBe('ga4,github,posthog,sentry,supabase');
+  });
 });

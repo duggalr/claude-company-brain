@@ -171,4 +171,84 @@ connectors:
     const digest = formatDigest({ projectPath: tmp });
     expect(digest).toContain('supabase: detected');
   });
+
+  it('renders configured PostHog connector with project_id', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    const project = basename(tmp);
+    writeFileSync(
+      manifestPath,
+      `project: ${project}
+repos:
+  - path: frontend
+    slug: frontend
+connectors:
+  posthog:
+    project_id: my-ph-project
+`
+    );
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('Connectors:');
+    expect(digest).toContain('posthog: project_id=my-ph-project');
+    expect(digest).toContain('@posthog MCP');
+  });
+
+  it('renders detected-only PostHog (no project_id) with MCP hint', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    writeFileSync(join(tmp, 'frontend/.env'), `POSTHOG_API_KEY=phc_abc\n`);
+    await runInit({ projectPath: tmp });
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('posthog: detected');
+    expect(digest).toContain('@posthog MCP');
+  });
+
+  it('renders detected GitHub connector', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    writeFileSync(join(tmp, 'frontend/.env'), `GITHUB_TOKEN=ghp_abc\n`);
+    await runInit({ projectPath: tmp });
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('github: detected');
+    expect(digest).toContain('@github MCP');
+  });
+
+  it('renders fully configured GA4 connector with property_id', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    const project = basename(tmp);
+    writeFileSync(
+      manifestPath,
+      `project: ${project}
+repos:
+  - path: frontend
+    slug: frontend
+connectors:
+  ga4:
+    property_id: '123456789'
+    service_account_path: /tmp/sa.json
+`
+    );
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('Connectors:');
+    expect(digest).toContain('ga4: property_id=123456789');
+    expect(digest).toContain('@ga4-analytics MCP');
+  });
+
+  it('renders detected-only GA4 with missing fields hint', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    writeFileSync(join(tmp, 'frontend/.env'), `GA4_PROPERTY_ID=123\n`);
+    await runInit({ projectPath: tmp });
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('ga4: detected');
+    expect(digest).toContain('connectors.ga4.property_id');
+    expect(digest).toContain('connectors.ga4.service_account_path');
+  });
 });

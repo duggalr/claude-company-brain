@@ -7,7 +7,16 @@ import { ConnectorRegistry } from '../connectors/registry.js';
 import { GitHubConnector } from '../connectors/github.js';
 import type { Connector, FactProposal, ProjectContext, RepoContext } from '../connectors/interface.js';
 import { ensureManifest, writeManifest, type Manifest } from './manifest.js';
-import { detectSentryFromEnv, detectSupabaseFromEnv, extractSupabaseProjectRef } from './detect-env.js';
+import {
+  detectSentryFromEnv,
+  detectSupabaseFromEnv,
+  extractSupabaseProjectRef,
+  detectPosthogFromEnv,
+  detectGithubFromEnv,
+  detectGa4FromEnv,
+  extractGa4PropertyId,
+  extractGa4ServiceAccountPath,
+} from './detect-env.js';
 
 export interface RunInitInput {
   projectPath: string;
@@ -73,6 +82,26 @@ function mergeDetectedConnectors(rootPath: string, manifest: Manifest): Manifest
     next.connectors!.supabase = { ...detected, ...existing };
   }
 
+  if (detectPosthogFromEnv(repoPaths)) {
+    const existing = (next.connectors!.posthog ?? {}) as Record<string, unknown>;
+    next.connectors!.posthog = { auto_detected: true, ...existing };
+  }
+
+  if (detectGithubFromEnv(repoPaths)) {
+    const existing = (next.connectors!.github ?? {}) as Record<string, unknown>;
+    next.connectors!.github = { auto_detected: true, ...existing };
+  }
+
+  if (detectGa4FromEnv(repoPaths)) {
+    const existing = (next.connectors!.ga4 ?? {}) as Record<string, unknown>;
+    const detected: Record<string, unknown> = { auto_detected: true };
+    const propertyId = extractGa4PropertyId(repoPaths);
+    if (propertyId) detected.property_id = propertyId;
+    const serviceAccountPath = extractGa4ServiceAccountPath(repoPaths);
+    if (serviceAccountPath) detected.service_account_path = serviceAccountPath;
+    next.connectors!.ga4 = { ...detected, ...existing };
+  }
+
   // Drop empty connectors block to keep manifest tidy
   if (Object.keys(next.connectors!).length === 0) delete next.connectors;
   return next;
@@ -86,6 +115,9 @@ function mergeDetectedConnectors(rootPath: string, manifest: Manifest): Manifest
 function buildActiveIntegrationsFact(manifest: Manifest): FactProposal | null {
   const integrations: string[] = [];
   const connectors = manifest.connectors ?? {};
+  if (isGa4Configured(connectors.ga4)) integrations.push('ga4');
+  if (isGithubConfigured(connectors.github)) integrations.push('github');
+  if (isPosthogConfigured(connectors.posthog)) integrations.push('posthog');
   if (isSentryConfigured(connectors.sentry)) integrations.push('sentry');
   if (isSupabaseConfigured(connectors.supabase)) integrations.push('supabase');
 
@@ -110,6 +142,26 @@ function isSupabaseConfigured(cfg: unknown): boolean {
   if (!cfg || typeof cfg !== 'object') return false;
   const ref = (cfg as Record<string, unknown>).project_ref;
   return typeof ref === 'string' && ref.length > 0;
+}
+
+function isPosthogConfigured(cfg: unknown): boolean {
+  if (!cfg || typeof cfg !== 'object') return false;
+  const c = cfg as Record<string, unknown>;
+  return c.auto_detected === true || (typeof c.project_id === 'string' && c.project_id.length > 0);
+}
+
+function isGithubConfigured(cfg: unknown): boolean {
+  if (!cfg || typeof cfg !== 'object') return false;
+  return (cfg as Record<string, unknown>).auto_detected === true;
+}
+
+function isGa4Configured(cfg: unknown): boolean {
+  if (!cfg || typeof cfg !== 'object') return false;
+  const c = cfg as Record<string, unknown>;
+  return (
+    typeof c.property_id === 'string' && c.property_id.length > 0 &&
+    typeof c.service_account_path === 'string' && c.service_account_path.length > 0
+  );
 }
 
 function buildProjectContext(rootPath: string, manifest: Manifest): ProjectContext {
@@ -217,6 +269,33 @@ function formatSummary(ctx: ProjectContext, manifest: Manifest, proposals: FactP
 function renderConnectorLines(manifest: Manifest): string[] {
   const lines: string[] = [];
   const connectors = manifest.connectors ?? {};
+
+  const ga4 = connectors.ga4 as Record<string, unknown> | undefined;
+  if (ga4) {
+    const propertyId = typeof ga4.property_id === 'string' ? ga4.property_id : null;
+    const serviceAccountPath = typeof ga4.service_account_path === 'string' ? ga4.service_account_path : null;
+    if (propertyId && serviceAccountPath) {
+      lines.push(`- ga4: property_id=\`${propertyId}\` (use the @ga4-analytics MCP)`);
+    } else {
+      lines.push(`- ga4: detected — please add connectors.ga4.property_id and connectors.ga4.service_account_path to \`.company-brain/manifest.yaml\``);
+    }
+  }
+
+  const github = connectors.github as Record<string, unknown> | undefined;
+  if (github && github.auto_detected === true) {
+    lines.push(`- github: detected (use the @github MCP for live repo / issue / PR queries)`);
+  }
+
+  const posthog = connectors.posthog as Record<string, unknown> | undefined;
+  if (posthog) {
+    const projectId = typeof posthog.project_id === 'string' ? posthog.project_id : null;
+    if (projectId) {
+      lines.push(`- posthog: project_id=\`${projectId}\` (use the @posthog MCP)`);
+    } else {
+      lines.push(`- posthog: detected (use the @posthog MCP)`);
+    }
+  }
+
   const sentry = connectors.sentry as Record<string, unknown> | undefined;
   if (sentry) {
     const project = typeof sentry.project === 'string' ? sentry.project : null;
