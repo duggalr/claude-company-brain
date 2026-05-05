@@ -65,12 +65,13 @@ That's it. Future sessions in the project auto-load the digest at session start.
 |---|---|---|
 | **Sentry** | ✅ working | [docs/connectors/sentry.md](docs/connectors/sentry.md) |
 | **Supabase** | ✅ working | [docs/connectors/supabase.md](docs/connectors/supabase.md) |
-| PostHog | 🛣 roadmap | — |
+| **PostHog** | ✅ working | [docs/connectors/posthog.md](docs/connectors/posthog.md) |
+| **GitHub** (live API) | ✅ working | [docs/connectors/github.md](docs/connectors/github.md) |
+| **Google Analytics 4** | ✅ working | [docs/connectors/ga4.md](docs/connectors/ga4.md) |
 | Notion | 🛣 roadmap | — |
 | Gmail | 🛣 roadmap | — |
 | Google Calendar | 🛣 roadmap | — |
 | Google Drive | 🛣 roadmap | — |
-| Google Analytics | 🛣 roadmap | — |
 
 Each new connector follows the same shape: edit `commands/setup.md` to add a new recipe block, write a `docs/connectors/<name>.md` setup guide. The data model and digest extension are connector-agnostic.
 
@@ -100,8 +101,9 @@ Implementation plans live at [`../plans/`](../plans/).
 | 2 — SessionStart digest (auto-injects project context at every session start) | ✅ shipped |
 | 4 Task 1 — Sentry MCP integration (interactive setup via `/company-brain:setup`) | ✅ shipped |
 | 4 Task 2 — Supabase MCP integration (PAT-based auth, project-ref scoping) | ✅ shipped |
+| 4 Task 3 — PostHog + GitHub + GA4 (OAuth, PAT, service-account-JSON respectively) | ✅ shipped |
 | 3 — `/review` UX (interactive contradiction loop) | 🛣 next |
-| 4 Tasks 3+ — PostHog, Notion, Gmail, GCal, Drive, GA4 | 🛣 incremental |
+| 4 Tasks 4+ — Notion, Gmail, GCal, Drive | 🛣 incremental |
 | 5 — Free-text / notes side (chunks, embeddings, BM25) | 🛣 |
 | 6 — Local MCP server exposing brain to Claude as tools | 🛣 |
 | 7 — LLM extractor bridge (prose → structured fact proposals) | 🛣 |

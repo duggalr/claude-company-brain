@@ -154,6 +154,167 @@ Read `.company-brain/manifest.yaml`. Check whether `connectors.supabase.project_
 
 ---
 
+### PostHog
+
+#### 3a. Register PostHog MCP globally (if not already registered)
+
+Run:
+
+```bash
+claude mcp list
+```
+
+If `posthog` is already registered, tell the user *"PostHog MCP already registered globally — skipping global step."* and move to 3b.
+
+If not, register it (no scope info needed in URL — single MCP serves all PostHog projects, OAuth handles account scoping on first use):
+
+```bash
+claude mcp add --transport http --scope user posthog "https://mcp.posthog.com/mcp"
+```
+
+Verify with `claude mcp list`. Then tell the user:
+
+*"PostHog MCP registered. After this command finishes and you restart Claude Code, run `/mcp` and authenticate `posthog` (browser-based OAuth, similar to Sentry). Token will cache for future sessions."*
+
+#### 3b. Per-project scope in manifest
+
+Read `.company-brain/manifest.yaml`. Check whether `connectors.posthog` exists.
+
+- If `connectors.posthog.auto_detected: true` is already there from init: that's fine, no action needed (PostHog doesn't require a per-project scope key).
+- If not present, ask the user (only if they explicitly asked to add PostHog without auto-detect): *"Optional — what's your PostHog project ID? (find it at app.posthog.com → Project Settings → Project ID. You can skip this if you only have one PostHog project; the MCP defaults to the OAuth-scoped account.)"* Wait. If they skip, just write `auto_detected: true`. If they provide an ID, write both `auto_detected: true` and `project_id: <id>`.
+
+The manifest end-state:
+
+```yaml
+connectors:
+  posthog:
+    auto_detected: true
+    project_id: <id>   # optional
+```
+
+---
+
+### GitHub (live API MCP)
+
+> Note: this is the GitHub *live API* MCP — separate from the existing GitHub *fact emitter* (which auto-detects `repo_remote` from `.git/config`). The fact emitter keeps working unchanged. This MCP gives Claude live access to issues, PRs, code search, etc.
+
+#### 3a. Register GitHub MCP globally (if not already registered)
+
+Run:
+
+```bash
+claude mcp list
+```
+
+If `github` is already registered, tell the user *"GitHub MCP already registered globally — skipping global step."* and move to 3b.
+
+If not:
+
+**Step 3a.i — Personal Access Token.** Tell the user (verbatim):
+
+*"Now generate a GitHub Personal Access Token. Steps:*
+> *1. Open https://github.com/settings/tokens (or GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic)). Use a **classic** token — fine-grained tokens don't currently work with the Copilot MCP endpoint.*
+> *2. Click "Generate new token (classic)". Name it `claude-code-mcp` or similar.*
+> *3. Set expiration (60 or 90 days recommended — calendar-reminder yourself to rotate).*
+> *4. Select scopes — minimum: `repo`. Optional additional: `read:org`, `gist`. (Avoid `delete_repo` and other destructive scopes.)*
+> *5. Click Generate. Copy the token (starts with `ghp_`). Shown only once.*
+> *6. Paste it here when ready.*
+
+*The token gets stored in `~/.claude.json` (machine-private) — never in the project's manifest or repo. Treat it like a password."*
+
+Wait for the PAT.
+
+**Step 3a.ii — Register the MCP.** Run:
+
+```bash
+claude mcp add --transport http --scope user --header "Authorization: Bearer <PAT>" github "https://api.githubcopilot.com/mcp"
+```
+
+Verify with `claude mcp list`.
+
+#### 3b. Per-project manifest
+
+GitHub MCP has no per-project scope (PAT controls visibility — it can see all repos the PAT has access to). Just record the auto_detected signal:
+
+```yaml
+connectors:
+  github:
+    auto_detected: true
+```
+
+If the manifest already has this from init, no action needed.
+
+---
+
+### GA4 (Google Analytics 4)
+
+> GA4 has the most involved setup of any supported connector — it requires a Google Cloud service account JSON file. **Before running this connector setup**, the user needs to complete prerequisites at [docs/connectors/ga4.md](../docs/connectors/ga4.md). If they haven't, point them there and skip GA4 in this run.
+
+#### 3a. Confirm prerequisites
+
+Ask the user: *"GA4 setup requires a Google Cloud service account JSON file and your GA4 property ID. Have you already done this setup? (See `company-brain/docs/connectors/ga4.md` for the full prerequisites — Google Cloud project, Analytics Data API enabled, service account created and granted Viewer access on the GA4 property, JSON key downloaded.)"*
+
+- If user says **no**, tell them: *"Skipping GA4 for now. When you've completed the prerequisites in `docs/connectors/ga4.md`, re-run `/company-brain:setup` and it'll pick up GA4 then."* Continue to Step 4.
+- If user says **yes**, proceed.
+
+#### 3b. Install the GA4 MCP package
+
+Check if already installed:
+
+```bash
+python3 -c "import google_analytics_mcp" 2>&1
+```
+
+If it errors with `ModuleNotFoundError`, run:
+
+```bash
+python3 -m pip install google-analytics-mcp
+```
+
+Tell the user: *"Installed `google-analytics-mcp` Python package."*
+
+If it succeeds silently, the package is already there — say *"GA4 MCP package already installed."*
+
+#### 3c. Gather property ID and service account path
+
+Read `.company-brain/manifest.yaml`. Check if `connectors.ga4.property_id` and `connectors.ga4.service_account_path` are already populated (from auto-detection of `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS` env vars).
+
+- If both present, confirm with user: *"Detected GA4 property_id=`<id>` and service_account_path=`<path>` from your env. Use these?"* (y/n)
+- If user says n or values are missing, ask:
+  - *"What's your GA4 property ID? (numeric, e.g. `123456789` — find it at GA4 Admin → Property settings → Property ID. NOT the Measurement ID starting with `G-`.)"*
+  - *"What's the absolute path to your service account JSON key? (e.g. `/Users/you/.config/ga4-service-account.json`)"*
+
+#### 3d. Register the MCP
+
+Run via Bash (substitute the user's values):
+
+```bash
+claude mcp add ga4-analytics --scope user --transport stdio \
+  --env GOOGLE_APPLICATION_CREDENTIALS="<service-account-path>" \
+  --env GA4_PROPERTY_ID="<property-id>" \
+  -- python3 -m google_analytics_mcp
+```
+
+(Note the `--` separator before the command for stdio MCPs — that distinguishes flags from the subprocess arguments.)
+
+Verify with `claude mcp list`. Should show `ga4-analytics` with type `stdio`.
+
+#### 3e. Per-project manifest
+
+Edit `.company-brain/manifest.yaml`:
+
+```yaml
+connectors:
+  ga4:
+    property_id: "<id>"
+    service_account_path: "<path>"
+    # auto_detected: true   ← preserve if present
+```
+
+**DO NOT** copy the contents of the service account JSON into the manifest. Only the *path* to the file. The file itself stays where it was downloaded (typically outside the repo).
+
+---
+
 ## Step 4 — Re-run init to emit active_integrations fact
 
 If any connector was added or updated in Step 3, run init again:
