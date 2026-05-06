@@ -1,0 +1,1330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Company Brain — v1 Design Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f1e8;
+  --bg-card: #fbf7ef;
+  --bg-sunken: #efe8d9;
+  --ink: #1f1a14;
+  --ink-muted: #6d6256;
+  --ink-faint: #9a8f7e;
+  --border: #e3d9c5;
+  --border-strong: #cdbfa3;
+  --accent: #1a4d3a;
+  --accent-soft: #3d6b5b;
+  --accent-bg: #e1ebe2;
+  --accent-bg-strong: #cfdecc;
+  --warn: #a8472a;
+  --warn-bg: #f4e4dc;
+  --info-bg: #ece5d4;
+  --code-bg: #2a241b;
+  --code-ink: #e8dfc9;
+  --code-muted: #95876e;
+
+  --font-display: 'Instrument Serif', 'Times New Roman', serif;
+  --font-body: 'Newsreader', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Courier New', monospace;
+
+  --measure: 68ch;
+  --measure-wide: 92ch;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.7;
+  font-weight: 400;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-image:
+    radial-gradient(rgba(31,26,20,0.025) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+/* ---------- Layout ---------- */
+.shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 80px 32px 160px;
+}
+@media (max-width: 720px) {
+  .shell { padding: 48px 20px 96px; }
+  body { font-size: 17px; }
+}
+
+.prose { max-width: var(--measure); }
+.prose-wide { max-width: var(--measure-wide); }
+
+/* ---------- Typography ---------- */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+.eyebrow.accent { color: var(--accent); }
+
+h1.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(54px, 8vw, 96px);
+  line-height: 0.96;
+  letter-spacing: -0.015em;
+  margin: 24px 0 8px;
+  color: var(--ink);
+}
+h1.title em { font-style: italic; color: var(--accent); }
+
+.subtitle {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink-muted);
+  margin: 4px 0 36px;
+  max-width: 60ch;
+}
+
+h2.section {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(36px, 4vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin: 96px 0 16px;
+  color: var(--ink);
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+}
+h2.section .num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  position: relative;
+  top: -0.5em;
+}
+
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.2;
+  margin: 48px 0 12px;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+h4 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 18px;
+  margin: 32px 0 8px;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+
+p { margin: 0 0 18px; }
+p.lede {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 24px;
+  line-height: 1.45;
+  color: var(--ink);
+  margin: 24px 0 32px;
+  max-width: 56ch;
+}
+
+a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--ink); }
+
+strong { font-weight: 600; color: var(--ink); }
+em { font-style: italic; }
+
+ul, ol { margin: 0 0 18px; padding-left: 24px; }
+li { margin: 4px 0; }
+li::marker { color: var(--ink-muted); }
+
+code, kbd {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--bg-sunken);
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: var(--ink);
+}
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.65;
+  padding: 22px 24px;
+  border-radius: 4px;
+  overflow-x: auto;
+  margin: 24px 0;
+  border: 1px solid #1a1612;
+}
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+.tok-c { color: var(--code-muted); }
+.tok-k { color: #c19a6b; }
+.tok-s { color: #b8c98e; }
+.tok-n { color: #d8b96f; }
+.tok-p { color: #6e9c8a; }
+
+/* ---------- Header block ---------- */
+.header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 40px;
+  margin-bottom: 16px;
+}
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+  margin-top: 32px;
+}
+.meta-strip > div { display: flex; flex-direction: column; gap: 4px; }
+.meta-strip .label { color: var(--ink-faint); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+.meta-strip .value { color: var(--ink); font-weight: 500; }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+.status-pill::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ---------- TOC ---------- */
+.toc {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  padding: 28px 32px;
+  margin: 48px 0 80px;
+  max-width: var(--measure-wide);
+}
+.toc .eyebrow { margin-bottom: 14px; display: block; }
+.toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  columns: 2;
+  column-gap: 40px;
+}
+@media (max-width: 720px) { .toc ol { columns: 1; } }
+.toc li {
+  display: flex;
+  gap: 14px;
+  padding: 5px 0;
+  break-inside: avoid;
+  font-size: 16px;
+}
+.toc li .n {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  min-width: 22px;
+  padding-top: 4px;
+}
+.toc li a { text-decoration: none; color: var(--ink); }
+.toc li a:hover { color: var(--accent); }
+
+/* ---------- Callouts ---------- */
+.callout {
+  border-left: 3px solid var(--accent);
+  background: var(--bg-card);
+  padding: 18px 22px 18px 24px;
+  margin: 24px 0;
+  border-radius: 0 4px 4px 0;
+  max-width: var(--measure);
+}
+.callout .label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 6px;
+  display: block;
+}
+.callout p:last-child { margin-bottom: 0; }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+.callout.warn .label { color: var(--warn); }
+.callout.muted { border-left-color: var(--border-strong); background: var(--bg-sunken); }
+.callout.muted .label { color: var(--ink-muted); }
+
+.decision {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+/* ---------- Tables ---------- */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 24px 0;
+  font-size: 15.5px;
+  max-width: var(--measure-wide);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+th, td {
+  text-align: left;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  font-weight: 500;
+  background: var(--bg-sunken);
+  border-bottom: 1px solid var(--border-strong);
+}
+td code { font-size: 13px; }
+tr:last-child td { border-bottom: none; }
+
+.tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 2px;
+  background: var(--bg-sunken);
+  color: var(--ink-muted);
+  font-weight: 500;
+  border: 1px solid var(--border);
+}
+.tag.auto { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-soft); }
+.tag.api { background: #f1ead8; color: #7a6628; border-color: #d6c478; }
+.tag.mcp { background: #e9e2ee; color: #5e3d76; border-color: #b9a3c9; }
+.tag.local { background: var(--bg-sunken); color: var(--ink-muted); }
+
+/* ---------- Diagram frame ---------- */
+.diagram {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 36px 28px;
+  margin: 32px 0;
+  max-width: var(--measure-wide);
+  position: relative;
+}
+.diagram .caption {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 24px;
+  text-align: center;
+}
+.diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+
+/* ---------- Section divider ---------- */
+.divider {
+  display: flex;
+  align-items: center;
+  margin: 80px 0 0;
+  gap: 18px;
+  color: var(--ink-faint);
+  max-width: var(--measure-wide);
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-strong);
+}
+.divider .glyph {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-style: italic;
+  color: var(--accent);
+}
+
+/* ---------- Stack list (cards in a row) ---------- */
+.layer-stack { display: grid; grid-template-columns: 1fr; gap: 16px; max-width: var(--measure-wide); margin: 32px 0; }
+.layer-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  padding: 20px 24px;
+  border-radius: 0 4px 4px 0;
+}
+.layer-card .num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.layer-card h4 { margin: 0 0 6px; font-size: 19px; }
+.layer-card p { margin: 0; color: var(--ink-muted); font-size: 16px; }
+
+/* ---------- Footer ---------- */
+.footer {
+  margin-top: 120px;
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  justify-content: space-between;
+}
+
+/* ---------- Reveal animation on load ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.header { animation: rise 600ms ease-out both; }
+.toc { animation: rise 700ms ease-out 80ms both; }
+section { animation: rise 700ms ease-out 160ms both; }
+
+/* ---------- Inline marks ---------- */
+.kw { font-family: var(--font-mono); font-size: 0.88em; color: var(--accent); font-weight: 500; }
+.note { font-style: italic; color: var(--ink-muted); }
+.strikeline { color: var(--ink-faint); position: relative; }
+.strikeline::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--ink-faint); }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- ===== Header ===== -->
+<header class="header">
+  <div style="display:flex; align-items:center; gap:14px;">
+    <span class="status-pill">Draft &middot; v1 Design Review</span>
+  </div>
+  <h1 class="title">Company<br/>Brain<em>.</em></h1>
+  <p class="subtitle">A per-project memory layer for AI agents — continuously fetched, contradiction-aware, queryable.</p>
+
+  <div class="meta-strip">
+    <div><span class="label">Author</span><span class="value">Rahul</span></div>
+    <div><span class="label">Date</span><span class="value">2026-05-04</span></div>
+    <div><span class="label">Status</span><span class="value">Awaiting review</span></div>
+    <div><span class="label">Successor of</span><span class="value">joygram-stack scaffold (deprecated)</span></div>
+    <div><span class="label">Inspired by</span><span class="value">YC RFS S26 — AI OS for Companies</span></div>
+  </div>
+</header>
+
+<!-- ===== TOC ===== -->
+<nav class="toc">
+  <span class="eyebrow accent">Contents</span>
+  <ol>
+    <li><span class="n">01</span><a href="#tldr">Executive summary</a></li>
+    <li><span class="n">02</span><a href="#problem">The problem</a></li>
+    <li><span class="n">03</span><a href="#frame">Strategic frame</a></li>
+    <li><span class="n">04</span><a href="#architecture">Architecture overview</a></li>
+    <li><span class="n">05</span><a href="#representation">Knowledge representation</a></li>
+    <li><span class="n">06</span><a href="#watchlist">The watch-list</a></li>
+    <li><span class="n">07</span><a href="#freetext">Free-text representation</a></li>
+    <li><span class="n">08</span><a href="#storage">Storage layout</a></li>
+    <li><span class="n">09</span><a href="#connectors">Connectors</a></li>
+    <li><span class="n">10</span><a href="#init">Init flow</a></li>
+    <li><span class="n">11</span><a href="#freshness">Freshness loop</a></li>
+    <li><span class="n">12</span><a href="#contradictions">Contradiction handling</a></li>
+    <li><span class="n">13</span><a href="#bridge">Free-text → structured bridge</a></li>
+    <li><span class="n">14</span><a href="#query">Query interface</a></li>
+    <li><span class="n">15</span><a href="#write">Write path</a></li>
+    <li><span class="n">16</span><a href="#scope">Out of v1</a></li>
+    <li><span class="n">17</span><a href="#open">Open questions</a></li>
+    <li><span class="n">18</span><a href="#yc">Connection to YC RFS</a></li>
+  </ol>
+</nav>
+
+<!-- ===== 01 Executive summary ===== -->
+<section id="tldr">
+  <h2 class="section"><span class="num">01</span>Executive summary</h2>
+
+  <p class="lede">Across joygram, PoolShark, and Curiso, project context lives in a dozen places — code, Sentry, Supabase, Gmail, GCal, Notion, Drive, GA, PostHog, social. Today this means screenshotting between Claude Code sessions. Company Brain replaces that with a per-project memory layer Claude can read and write.</p>
+
+  <p>This v1 ships as a Claude Code plugin. Each project gets a self-contained store at <code>.company-brain/</code> with two halves: a small structured fact store with <strong>temporal validity windows</strong> for things like the current auth strategy, and a free-text index for prose-shaped data (Gmail threads, screen-rec transcripts, design docs).</p>
+
+  <p>Eleven connectors pull on a hybrid schedule — a SessionStart hook checks staleness when you open Claude Code; <code>/refresh</code> forces a sync. New ingestion is diffed against the store; contradictions to <em>confirmed</em> facts go to a review queue surfaced at the top of every session. An LLM extractor reads incoming prose and proposes structured fact updates with explicit confidence tagging — the system actively keeps itself current rather than passively reflecting external state.</p>
+
+  <p>Claude consumes the brain through three layers: a compact session-start digest, an MCP server with tools (<code>get_fact</code>, <code>search_notes</code>, <code>recent_events</code>, <code>add_note</code>, <code>propose_fact</code>), and slash commands for explicit actions (<code>/refresh</code>, <code>/review</code>, <code>/brain</code>, <code>/note</code>, <code>/explain</code>). Claude can write free-form notes directly; structured facts always require human confirmation.</p>
+
+  <div class="callout">
+    <span class="label">v1 north star</span>
+    <p>Open Claude Code in any project. Within five seconds, the session knows what's happened across all data sources since you last looked, surfaces any contradictions for review, and is ready to answer questions about the project's current state without asking you for context.</p>
+  </div>
+</section>
+
+<!-- ===== 02 Problem ===== -->
+<section id="problem">
+  <h2 class="section"><span class="num">02</span>The problem</h2>
+
+  <p>For each project I run, the data that defines the project is scattered:</p>
+
+  <ul>
+    <li><strong>Code &amp; configs</strong> — local repo, GitHub remote</li>
+    <li><strong>Production data</strong> — Supabase (Postgres), object storage</li>
+    <li><strong>Errors &amp; observability</strong> — Sentry</li>
+    <li><strong>Analytics</strong> — Google Analytics, PostHog</li>
+    <li><strong>Communications</strong> — Gmail (project-tagged threads), Google Calendar</li>
+    <li><strong>Notes &amp; docs</strong> — Notion workspace, Google Docs/Sheets</li>
+    <li><strong>Distribution</strong> — TikTok, X, YouTube (deferred to v2)</li>
+    <li><strong>Conversations</strong> — Claude Code sessions where I do engineering, GTM strategy, Sentry triage, content drafting</li>
+  </ul>
+
+  <p>Each Claude Code session today starts cold. To use Claude effectively for cross-cutting work — "draft a reply to this Sentry-related Gmail," "given last week's TikTok performance, what should I post next" — I screenshot data into the conversation. The friction is real and accumulating.</p>
+
+  <p>The deeper issue: <strong>memory drift</strong>. The auth strategy I confirmed three weeks ago may no longer be true. Claude has no way to know that without me telling it. A continuously-updated knowledge layer — that flags its own contradictions for me to resolve — is the missing primitive.</p>
+</section>
+
+<!-- ===== 03 Frame ===== -->
+<section id="frame">
+  <h2 class="section"><span class="num">03</span>Strategic frame</h2>
+
+  <p>Three honest paths for this kind of project:</p>
+
+  <table>
+    <thead><tr><th>Path</th><th>Shape</th><th>Why or why not</th></tr></thead>
+    <tbody>
+      <tr><td><strong>A. Personal</strong></td><td>Build for yourself only. Side-project pace.</td><td>Tractable but dies as personal infra.</td></tr>
+      <tr><td><strong>B. Product</strong></td><td>Treat as a startup from day one. YC-shaped.</td><td>Premature for evening-budget work.</td></tr>
+      <tr><td><strong>C. Hybrid</strong> <span class="decision">chosen</span></td><td>Build for self, design as if other founders would use it, ship as open-source plugin from day one.</td><td>Honors the budget, doesn't preclude (B) later, the dogfooding is honest because you are literally the customer.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Path C means: every design choice should be defensible if a stranger ran <code>/plugin install company-brain</code> and pointed it at their codebase. No private assumptions, no hardcoded paths to <code>~/Documents/joygram</code>.</p>
+</section>
+
+<!-- ===== 04 Architecture ===== -->
+<section id="architecture">
+  <h2 class="section"><span class="num">04</span>Architecture overview</h2>
+
+  <p>Three layers, sharply separated:</p>
+
+  <div class="layer-stack">
+    <div class="layer-card">
+      <div class="num">Layer 1 &middot; Ingestion</div>
+      <h4>Connectors → store</h4>
+      <p>Eleven connectors fetch from external sources on a staleness-based schedule. Each implements a small interface (<code>init</code>, <code>pull</code>, <code>describe</code>) and writes into the per-project store.</p>
+    </div>
+    <div class="layer-card">
+      <div class="num">Layer 2 &middot; Store</div>
+      <h4>Hybrid knowledge layer</h4>
+      <p>Structured fact store (key-value with temporal validity windows + confidence tags) for things that can contradict. Free-text index (chunks with attribution, hybrid embedding+BM25) for prose-shaped content. Bridged by an LLM extractor that proposes fact updates from prose.</p>
+    </div>
+    <div class="layer-card">
+      <div class="num">Layer 3 &middot; Consumption</div>
+      <h4>Digest + MCP + slash commands</h4>
+      <p>SessionStart hook injects a compact digest. MCP server exposes query tools to Claude. Slash commands give the user explicit operations like <code>/review</code> and <code>/refresh</code>.</p>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <div class="caption">Figure 1 &middot; Data flow at a glance</div>
+    <svg viewBox="0 0 920 480" role="img" aria-label="Architecture diagram">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1a4d3a"/>
+        </marker>
+        <marker id="arrow-soft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#9a8f7e"/>
+        </marker>
+      </defs>
+
+      <!-- Layer 1: connectors row -->
+      <text x="40" y="36" font-family="JetBrains Mono" font-size="11" fill="#9a8f7e" letter-spacing="2">LAYER 1 &middot; INGESTION</text>
+      <g font-family="Newsreader" font-size="13" fill="#1f1a14">
+        <rect x="40" y="56" width="92" height="36" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="86" y="79" text-anchor="middle">GitHub</text>
+        <rect x="142" y="56" width="92" height="36" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="188" y="79" text-anchor="middle">Stack</text>
+        <rect x="244" y="56" width="92" height="36" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="290" y="79" text-anchor="middle">Sentry</text>
+        <rect x="346" y="56" width="92" height="36" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="392" y="79" text-anchor="middle">Supabase</text>
+        <rect x="448" y="56" width="92" height="36" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="494" y="79" text-anchor="middle">Gmail</text>
+        <rect x="550" y="56" width="92" height="36" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="596" y="79" text-anchor="middle">GCal</text>
+        <rect x="652" y="56" width="92" height="36" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="698" y="79" text-anchor="middle">GA4</text>
+        <rect x="754" y="56" width="92" height="36" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="800" y="79" text-anchor="middle">PostHog</text>
+        <rect x="40" y="100" width="92" height="36" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="86" y="123" text-anchor="middle">Drive</text>
+        <rect x="142" y="100" width="92" height="36" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="188" y="123" text-anchor="middle">Notion</text>
+        <rect x="244" y="100" width="92" height="36" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="290" y="123" text-anchor="middle">Notes</text>
+      </g>
+
+      <!-- arrows down to store -->
+      <path d="M460 144 L460 200" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+      <!-- Layer 2: store -->
+      <text x="40" y="180" font-family="JetBrains Mono" font-size="11" fill="#9a8f7e" letter-spacing="2">LAYER 2 &middot; STORE</text>
+      <rect x="40" y="200" width="840" height="120" rx="3" fill="#e1ebe2" stroke="#1a4d3a" stroke-width="1.5"/>
+
+      <text x="60" y="226" font-family="Instrument Serif" font-size="20" fill="#1a4d3a">.company-brain/</text>
+
+      <!-- Two halves -->
+      <g>
+        <rect x="60" y="240" width="380" height="64" rx="2" fill="#fbf7ef" stroke="#3d6b5b"/>
+        <text x="76" y="262" font-family="JetBrains Mono" font-size="10" fill="#3d6b5b" letter-spacing="2">STRUCTURED FACTS</text>
+        <text x="76" y="282" font-family="Newsreader" font-size="13" fill="#1f1a14">9 fields &middot; temporal windows &middot; confidence tags</text>
+        <text x="76" y="298" font-family="Newsreader" font-style="italic" font-size="12.5" fill="#6d6256">contradiction-aware</text>
+      </g>
+
+      <g>
+        <rect x="480" y="240" width="380" height="64" rx="2" fill="#fbf7ef" stroke="#3d6b5b"/>
+        <text x="496" y="262" font-family="JetBrains Mono" font-size="10" fill="#3d6b5b" letter-spacing="2">FREE-TEXT INDEX</text>
+        <text x="496" y="282" font-family="Newsreader" font-size="13" fill="#1f1a14">chunks &middot; embeddings + BM25 &middot; per-source dedup</text>
+        <text x="496" y="298" font-family="Newsreader" font-style="italic" font-size="12.5" fill="#6d6256">retrieval-first</text>
+      </g>
+
+      <!-- bridge arrow -->
+      <path d="M440 272 L480 272" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+      <path d="M480 272 L440 272" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow)" opacity="0.5"/>
+      <text x="460" y="262" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#1a4d3a" letter-spacing="1">LLM bridge</text>
+
+      <!-- arrow down to consumption -->
+      <path d="M460 320 L460 376" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+      <!-- Layer 3: consumption -->
+      <text x="40" y="356" font-family="JetBrains Mono" font-size="11" fill="#9a8f7e" letter-spacing="2">LAYER 3 &middot; CONSUMPTION</text>
+
+      <g>
+        <rect x="40" y="376" width="260" height="64" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="170" y="402" text-anchor="middle" font-family="Instrument Serif" font-style="italic" font-size="18" fill="#1f1a14">SessionStart digest</text>
+        <text x="170" y="422" text-anchor="middle" font-family="Newsreader" font-size="12.5" fill="#6d6256">~15 lines, every session</text>
+      </g>
+      <g>
+        <rect x="330" y="376" width="260" height="64" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="460" y="402" text-anchor="middle" font-family="Instrument Serif" font-style="italic" font-size="18" fill="#1f1a14">MCP server</text>
+        <text x="460" y="422" text-anchor="middle" font-family="Newsreader" font-size="12.5" fill="#6d6256">tools Claude calls on demand</text>
+      </g>
+      <g>
+        <rect x="620" y="376" width="260" height="64" rx="2" fill="#fbf7ef" stroke="#cdbfa3"/>
+        <text x="750" y="402" text-anchor="middle" font-family="Instrument Serif" font-style="italic" font-size="18" fill="#1f1a14">Slash commands</text>
+        <text x="750" y="422" text-anchor="middle" font-family="Newsreader" font-size="12.5" fill="#6d6256">explicit user actions</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ===== 05 Knowledge representation ===== -->
+<section id="representation">
+  <h2 class="section"><span class="num">05</span>Knowledge representation</h2>
+
+  <p>The store has two halves with different semantics. This is the most important design decision in the document.</p>
+
+  <h3>The hybrid model</h3>
+
+  <p>Three options were considered: pure markdown / RAG, pure structured facts, and hybrid. The hybrid wins because <strong>contradiction detection only works on the structured side</strong> — chunks of prose can coexist in a search index without anything alerting you they conflict, but a structured slot with one current value gives mechanical contradiction detection.</p>
+
+  <table>
+    <thead><tr><th>Option</th><th>Contradiction detection</th><th>Bootstrap cost</th></tr></thead>
+    <tbody>
+      <tr><td>Pure markdown / RAG</td><td>Weak — requires LLM to reason over retrieved chunks</td><td>Cheap</td></tr>
+      <tr><td>Pure structured facts</td><td>Strong but rigid — every datum needs a slot</td><td>Expensive — schema upfront</td></tr>
+      <tr><td><strong>Hybrid</strong> <span class="decision">chosen</span></td><td>Strong on the structured side, deferred on the prose side</td><td>Medium — small schema, prose escape hatch</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Structured facts &middot; with temporal validity windows</h3>
+
+  <p>Inspired by Zep / Graphiti's temporal knowledge graph approach: instead of overwriting facts on update, every fact has a validity window. <em>"auth strategy was Supabase magic-link from April 12 to May 4, then NextAuth"</em> beats <em>"auth strategy is currently NextAuth (was something else before, lost to history)."</em> Full audit trail, free.</p>
+
+  <p>Every structured fact has the shape:</p>
+
+  <pre><code><span class="tok-c">// joygram.auth_strategy — historical record after a contradiction was confirmed</span>
+{
+  <span class="tok-k">entity</span>: <span class="tok-s">"joygram"</span>,
+  <span class="tok-k">attribute</span>: <span class="tok-s">"auth_strategy"</span>,
+  <span class="tok-k">history</span>: [
+    {
+      <span class="tok-k">value</span>: <span class="tok-s">"Supabase magic-link"</span>,
+      <span class="tok-k">valid_from</span>: <span class="tok-s">"2026-04-12"</span>,
+      <span class="tok-k">valid_to</span>: <span class="tok-s">"2026-05-04"</span>,
+      <span class="tok-k">source</span>: <span class="tok-s">"manual_init"</span>,
+      <span class="tok-k">confidence</span>: <span class="tok-s">"EXTRACTED"</span>,
+      <span class="tok-k">confirmed_at</span>: <span class="tok-s">"2026-04-12T14:21Z"</span>
+    },
+    {
+      <span class="tok-k">value</span>: <span class="tok-s">"NextAuth"</span>,
+      <span class="tok-k">valid_from</span>: <span class="tok-s">"2026-05-04"</span>,
+      <span class="tok-k">valid_to</span>: <span class="tok-k">null</span>,
+      <span class="tok-k">source</span>: <span class="tok-s">"github_diff"</span>,
+      <span class="tok-k">confidence</span>: <span class="tok-s">"EXTRACTED"</span>,
+      <span class="tok-k">confirmed_at</span>: <span class="tok-s">"2026-05-04T16:02Z"</span>
+    }
+  ],
+  <span class="tok-k">last_seen_at</span>: <span class="tok-s">"2026-05-04T16:02Z"</span>
+}</code></pre>
+
+  <h3>Confidence tags</h3>
+
+  <p>Borrowed from graphify's relationship tagging. Every fact and every prose chunk carries one:</p>
+
+  <table>
+    <thead><tr><th>Tag</th><th>Meaning</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><code>EXTRACTED</code></td><td>Pulled directly from a deterministic source</td><td><code>auth_strategy = "NextAuth"</code> — found in <code>app/auth/[...nextauth]/route.ts</code></td></tr>
+      <tr><td><code>INFERRED</code></td><td>Derived by an LLM reading prose</td><td><code>positioning = "music creation app for kids"</code> — extracted from a Notion page</td></tr>
+      <tr><td><code>AMBIGUOUS</code></td><td>Multiple sources disagree, or extraction was uncertain</td><td><code>pricing</code> — Stripe shows "Pro" but Notion still says "free beta"</td></tr>
+    </tbody>
+  </table>
+
+  <p>Confidence flows into the review queue: <code>INFERRED</code> proposals are surfaced more conservatively, <code>AMBIGUOUS</code> always requires user resolution.</p>
+</section>
+
+<!-- ===== 06 Watch-list ===== -->
+<section id="watchlist">
+  <h2 class="section"><span class="num">06</span>The watch-list</h2>
+
+  <p>The "structured side" tracks a deliberately small set of fields — properties of a project that <strong>change over time</strong> and <strong>would mislead Claude if recalled wrongly</strong>. v1 starter:</p>
+
+  <table>
+    <thead><tr><th>#</th><th>Field</th><th>Why it's worth flagging on change</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>Stack</strong> (language, framework, key libs)</td><td>Wrong-flavored code (Pages Router vs App Router) if Claude has stale recall</td></tr>
+      <tr><td>2</td><td><strong>Auth strategy</strong></td><td>Silent migrations between auth providers are exactly the contradiction this exists to catch</td></tr>
+      <tr><td>3</td><td><strong>Database schema source-of-truth</strong></td><td>Tells Claude where to look — Supabase migrations vs Prisma vs Drizzle</td></tr>
+      <tr><td>4</td><td><strong>Hosting / deployment target</strong></td><td>Affects deployment commands, env-var conventions, runtime model</td></tr>
+      <tr><td>5</td><td><strong>Active integrations in prod</strong></td><td>Drives what Claude assumes is available — Sentry, PostHog, Stripe, Resend</td></tr>
+      <tr><td>6</td><td><strong>Primary GTM channel</strong></td><td>Changes content / strategy advice — TikTok organic vs paid Meta</td></tr>
+      <tr><td>7</td><td><strong>Current pricing model</strong></td><td>Free beta → Pro $9 is a quiet but consequential shift</td></tr>
+      <tr><td>8</td><td><strong>Product one-liner / positioning</strong></td><td>Drift here is the most quietly damaging kind</td></tr>
+      <tr><td>9</td><td><strong>Target user persona</strong></td><td>Moves with positioning; same drift problem</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout muted">
+    <span class="label">Considered &amp; cut</span>
+    <p><strong>Team size</strong> (irrelevant solo). <strong>Compliance posture</strong> (project-specific, can add later). <strong>Tech-debt log</strong> (better as markdown notes than structured facts). <strong>DAU/MAU metrics</strong> (these are events, not facts — they belong in the time-series side).</p>
+  </div>
+
+  <p>Each project's instance of the watch-list is editable post-init. Adding a field is one schema entry plus extractor heuristics. Removing one is a soft delete that preserves the validity-window history.</p>
+</section>
+
+<!-- ===== 07 Free-text representation ===== -->
+<section id="freetext">
+  <h2 class="section"><span class="num">07</span>Free-text representation</h2>
+
+  <p>The free-text side absorbs everything prose-shaped: Gmail thread bodies, Slack/social posts, screen-rec transcripts, Sentry stack traces, Notion / Doc / Drive page content, calendar event descriptions, user <code>/note</code>s, and Claude-generated <code>add_note</code>s.</p>
+
+  <table>
+    <thead><tr><th>Decision</th><th>Choice</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Chunking strategy</td>
+        <td>Per-record by default; smart-split only docs &gt; 2k tokens</td>
+        <td>Preserves source-record context</td>
+      </tr>
+      <tr>
+        <td>Indexing</td>
+        <td>Hybrid: vector embeddings + BM25 full-text + metadata filters</td>
+        <td>Embedding for fuzzy ("anything about auth changes"), BM25 for exact-string ("find that error message"), metadata for scoped queries ("only Gmail, last 30 days")</td>
+      </tr>
+      <tr>
+        <td>Attribution</td>
+        <td>Mandatory per chunk: source connector, record ID, authored-at, ingested-at, confidence tag, entity tags</td>
+        <td>Audit trail; required for retrieval ranking and the LLM bridge</td>
+      </tr>
+      <tr>
+        <td>Dedup</td>
+        <td>Source-record-level — re-ingesting the same Gmail thread updates the existing chunk, doesn't append</td>
+        <td>Avoids index bloat; keeps "latest version" canonical</td>
+      </tr>
+      <tr>
+        <td>Aging</td>
+        <td>v1: recency-weighted retrieval, no deletion. v2: summarize-and-archive batches &gt; 6 months</td>
+        <td>Keeps history fully recoverable in v1; defers compression complexity</td>
+      </tr>
+      <tr>
+        <td>Entity linking back to structured side</td>
+        <td>Every chunk tagged with mentioned entities (e.g. <code>auth</code>, <code>pricing</code>). LLM extractor proposes structured-fact updates from prose — see Section 13.</td>
+        <td>Bridges the two halves; prevents silos</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>What a chunk record looks like</h3>
+
+  <pre><code>{
+  <span class="tok-k">id</span>: <span class="tok-s">"gmail:1820af3c"</span>,
+  <span class="tok-k">source</span>: { <span class="tok-k">connector</span>: <span class="tok-s">"gmail"</span>, <span class="tok-k">record_id</span>: <span class="tok-s">"thread_18a12c"</span>, <span class="tok-k">label</span>: <span class="tok-s">"joygram"</span> },
+  <span class="tok-k">authored_at</span>: <span class="tok-s">"2026-05-03T11:42Z"</span>,
+  <span class="tok-k">ingested_at</span>: <span class="tok-s">"2026-05-04T08:15Z"</span>,
+  <span class="tok-k">confidence</span>: <span class="tok-s">"EXTRACTED"</span>,
+  <span class="tok-k">entity_tags</span>: [<span class="tok-s">"auth_strategy"</span>],
+  <span class="tok-k">title</span>: <span class="tok-s">"Switching auth providers"</span>,
+  <span class="tok-k">body</span>: <span class="tok-s">"...we're moving from Supabase magic-link to NextAuth this week..."</span>,
+  <span class="tok-k">embedding</span>: [<span class="tok-c">/* 1536-dim */</span>]
+}</code></pre>
+</section>
+
+<!-- ===== 08 Storage layout ===== -->
+<section id="storage">
+  <h2 class="section"><span class="num">08</span>Storage layout</h2>
+
+  <p>Self-contained per project, in-repo, gitignored. SQLite + a small markdown directory keeps everything inspectable and grep-able. v2 can swap the SQLite backend for Postgres without changing the surface API.</p>
+
+  <pre><code><span class="tok-c">project-root/</span>
+├── .company-brain/                <span class="tok-c"># entire dir gitignored except manifest.yaml</span>
+│   ├── manifest.yaml              <span class="tok-c"># connector config, scope, schedule</span>
+│   ├── facts.sqlite               <span class="tok-c"># structured side — facts table with history rows</span>
+│   ├── chunks.sqlite              <span class="tok-c"># free-text side — chunks + embeddings (sqlite-vec)</span>
+│   ├── notes/
+│   │   ├── 2026-05-04-claude-debugging-rls.md
+│   │   └── 2026-05-04-rahul-todo.md
+│   ├── secrets/                   <span class="tok-c"># API keys, OAuth tokens — gitignored, mode 0600</span>
+│   │   └── connectors.env
+│   ├── review-queue.md            <span class="tok-c"># pending contradictions surfaced at session start</span>
+│   └── state.json                 <span class="tok-c"># last-pulled timestamps per connector</span>
+└── .gitignore                     <span class="tok-c"># adds .company-brain/ (with optional manifest.yaml exception)</span></code></pre>
+
+  <p>The single concession to convention: <code>manifest.yaml</code> may be checked in if the user opts to share connector layout (without secrets) across collaborators. v1 default is fully gitignored.</p>
+</section>
+
+<!-- ===== 09 Connectors ===== -->
+<section id="connectors">
+  <h2 class="section"><span class="num">09</span>Connectors</h2>
+
+  <p>Eleven for v1. Strict per-connector interface — each is its own file, ~50–100 lines, registered into a central registry. Adding a twelfth connector is one drop-in module, no architecture change.</p>
+
+  <h3>The connector interface</h3>
+
+  <pre><code><span class="tok-k">interface</span> Connector {
+  <span class="tok-k">describe</span>(): { <span class="tok-k">name</span>: <span class="tok-n">string</span>, <span class="tok-k">auth_type</span>: <span class="tok-n">AuthType</span>, <span class="tok-k">scope_question</span>: <span class="tok-n">string</span> };
+  <span class="tok-k">init</span>(<span class="tok-k">repo_context</span>: <span class="tok-n">RepoContext</span>): <span class="tok-n">Promise</span>&lt;ConnectorConfig&gt;;
+  <span class="tok-k">pull</span>(<span class="tok-k">config</span>: <span class="tok-n">ConnectorConfig</span>, <span class="tok-k">since</span>: <span class="tok-n">Date</span>): <span class="tok-n">Promise</span>&lt;Event[]&gt;;
+}</code></pre>
+
+  <h3>The v1 set</h3>
+
+  <table>
+    <thead><tr><th>#</th><th>Name</th><th>Type</th><th>What it pulls</th><th>Scoping</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>GitHub</td><td><span class="tag auto">auto-detect</span></td><td>Recent commits, open PRs, open issues</td><td>From <code>.git/config</code> remote</td></tr>
+      <tr><td>2</td><td>Stack / schema</td><td><span class="tag auto">auto-detect</span></td><td>Framework, deps, DB schema files</td><td>Repo scan</td></tr>
+      <tr><td>3</td><td>Sentry</td><td><span class="tag api">api-key</span></td><td>Recent issues, error trends</td><td>Org + project slug</td></tr>
+      <tr><td>4</td><td>Supabase</td><td><span class="tag api">api-key</span></td><td>Schema introspection, table row counts</td><td>Project ref + service-role key</td></tr>
+      <tr><td>5</td><td>Gmail</td><td><span class="tag mcp">mcp-bridge</span></td><td>Threads matching a label or filter</td><td>Per-project Gmail label</td></tr>
+      <tr><td>6</td><td>Google Calendar</td><td><span class="tag mcp">mcp-bridge</span></td><td>Events on project keyword or calendar</td><td>Calendar ID or keyword filter</td></tr>
+      <tr><td>7</td><td>Google Analytics 4</td><td><span class="tag api">service-account</span></td><td>Pageviews, sessions, conversions, top sources</td><td>GA4 property ID</td></tr>
+      <tr><td>8</td><td>PostHog</td><td><span class="tag api">api-key</span></td><td>Events, dashboards, top funnels</td><td>Project ID</td></tr>
+      <tr><td>9</td><td>Google Drive (Docs + Sheets)</td><td><span class="tag mcp">mcp-bridge</span></td><td>Doc / sheet content from a designated folder</td><td>Folder ID or filename pattern</td></tr>
+      <tr><td>10</td><td>Notion</td><td><span class="tag api">api-key</span></td><td>Pages, databases under a workspace root</td><td>Workspace + root page or database ID</td></tr>
+      <tr><td>11</td><td>Manual notes</td><td><span class="tag local">local</span></td><td>Free-form markdown files in <code>.company-brain/notes/</code></td><td>n/a</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <span class="label">Reality check &middot; Social media</span>
+    <p>TikTok, X, Instagram analytics ingestion is <strong>deferred to v2</strong>. TikTok has no usable personal-analytics API outside business approval. X charges $100/mo for Basic with significant rate limits. Instagram Graph API is gated to Business accounts. v1 stores social handles as structured facts (so Claude can reason about them) but does not ingest analytics.</p>
+  </div>
+
+  <h3>OAuth in a Claude Code plugin — the wrinkle</h3>
+
+  <p>Plugins can't natively run OAuth callback servers. Two patterns:</p>
+
+  <ul>
+    <li><strong>Localhost callback</strong> — plugin spins up <code>127.0.0.1:port</code> during init, opens browser, captures token. Works for desktop CLI.</li>
+    <li><strong>MCP bridge</strong> — delegate auth to an existing MCP that already solved it. Anthropic ships official Gmail / GCal / Drive MCPs; the plugin's ingestion just calls those MCPs' tools. Auth becomes the MCP's problem, not ours.</li>
+  </ul>
+
+  <p>v1 uses <strong>MCP bridge</strong> for Google services. <strong>Localhost callback</strong> reserved for v2 services without an existing MCP (Linear, etc.).</p>
+</section>
+
+<!-- ===== 10 Init flow ===== -->
+<section id="init">
+  <h2 class="section"><span class="num">10</span>Init flow</h2>
+
+  <p>The first time you run <code>/company-brain init</code> in a project. Five steps, ~3 minutes for a typical setup.</p>
+
+  <div class="diagram">
+    <div class="caption">Figure 2 &middot; Init flow</div>
+    <svg viewBox="0 0 920 360" role="img">
+      <defs>
+        <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1a4d3a"/>
+        </marker>
+      </defs>
+
+      <!-- Step 1 -->
+      <rect x="20" y="60" width="160" height="80" rx="3" fill="#fbf7ef" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="100" y="86" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a" letter-spacing="2">STEP 1</text>
+      <text x="100" y="108" text-anchor="middle" font-family="Instrument Serif" font-size="18">Scan repo</text>
+      <text x="100" y="128" text-anchor="middle" font-family="Newsreader" font-size="11.5" fill="#6d6256">.git, package.json,</text>
+      <text x="100" y="142" text-anchor="middle" font-family="Newsreader" font-size="11.5" fill="#6d6256">.env, supabase/</text>
+
+      <!-- arrow -->
+      <path d="M180 100 L210 100" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow2)"/>
+
+      <!-- Step 2 -->
+      <rect x="210" y="60" width="160" height="80" rx="3" fill="#fbf7ef" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="290" y="86" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a" letter-spacing="2">STEP 2</text>
+      <text x="290" y="108" text-anchor="middle" font-family="Instrument Serif" font-size="18">Auto-detect</text>
+      <text x="290" y="128" text-anchor="middle" font-family="Newsreader" font-size="11.5" fill="#6d6256">connectors that can</text>
+      <text x="290" y="142" text-anchor="middle" font-family="Newsreader" font-size="11.5" fill="#6d6256">be inferred</text>
+
+      <path d="M370 100 L400 100" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow2)"/>
+
+      <!-- Step 3 -->
+      <rect x="400" y="60" width="160" height="80" rx="3" fill="#fbf7ef" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="480" y="86" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a" letter-spacing="2">STEP 3</text>
+      <text x="480" y="108" text-anchor="middle" font-family="Instrument Serif" font-size="18">Ask user</text>
+      <text x="480" y="128" text-anchor="middle" font-family="Newsreader" font-size="11.5" fill="#6d6256">API keys, OAuth,</text>
+      <text x="480" y="142" text-anchor="middle" font-family="Newsreader" font-size="11.5" fill="#6d6256">scoping questions</text>
+
+      <path d="M560 100 L590 100" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow2)"/>
+
+      <!-- Step 4 -->
+      <rect x="590" y="60" width="160" height="80" rx="3" fill="#fbf7ef" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="670" y="86" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a" letter-spacing="2">STEP 4</text>
+      <text x="670" y="108" text-anchor="middle" font-family="Instrument Serif" font-size="18">First pull</text>
+      <text x="670" y="128" text-anchor="middle" font-family="Newsreader" font-size="11.5" fill="#6d6256">all connectors,</text>
+      <text x="670" y="142" text-anchor="middle" font-family="Newsreader" font-size="11.5" fill="#6d6256">populate the store</text>
+
+      <path d="M670 140 L670 220" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow2)"/>
+
+      <!-- Step 5 -->
+      <rect x="290" y="220" width="380" height="100" rx="3" fill="#e1ebe2" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="480" y="246" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a" letter-spacing="2">STEP 5 &middot; HUMAN IN THE LOOP</text>
+      <text x="480" y="272" text-anchor="middle" font-family="Instrument Serif" font-size="22">"What I think this project is"</text>
+      <text x="480" y="294" text-anchor="middle" font-family="Newsreader" font-size="13" fill="#1f1a14">Markdown summary of every detected fact &middot; user confirms / corrects</text>
+      <text x="480" y="312" text-anchor="middle" font-family="Newsreader" font-style="italic" font-size="12.5" fill="#6d6256">every fact is born unconfirmed; this is the first review moment</text>
+    </svg>
+  </div>
+
+  <p>The "what I think this project is" summary is the keystone for contradiction-flagging. Every fact is born <code>unconfirmed</code>. The init summary is your first chance to confirm a batch — and from that moment forward, any incoming ingestion that contradicts a confirmed fact gates against it.</p>
+</section>
+
+<!-- ===== 11 Freshness ===== -->
+<section id="freshness">
+  <h2 class="section"><span class="num">11</span>Freshness loop</h2>
+
+  <p>Three models were considered:</p>
+
+  <table>
+    <thead><tr><th>Model</th><th>When pulls happen</th><th>Trade</th></tr></thead>
+    <tbody>
+      <tr><td>1. On-demand only</td><td>User runs <code>/refresh</code></td><td>Memory rots between manual refreshes</td></tr>
+      <tr><td>2. Background scheduled (daemon)</td><td>Cron-like per connector</td><td>Requires shipping a daemon — over-engineered for v1</td></tr>
+      <tr><td><strong>3. Hybrid</strong> <span class="decision">chosen</span></td><td>SessionStart hook checks staleness on session open + manual <code>/refresh</code></td><td>Honors evening budget; review queue surfaces naturally</td></tr>
+    </tbody>
+  </table>
+
+  <p>The hybrid model uses Claude Code's SessionStart hook — anything the hook prints to stdout is injected into Claude's initial context. The hook does the bare minimum (check staleness, pull only what's stale, print the digest). Heavy synchronous pulls happen on <code>/refresh</code>.</p>
+
+  <div class="diagram">
+    <div class="caption">Figure 3 &middot; Freshness loop on session start</div>
+    <svg viewBox="0 0 920 380" role="img">
+      <defs>
+        <marker id="arrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1a4d3a"/>
+        </marker>
+      </defs>
+
+      <!-- Trigger -->
+      <rect x="20" y="40" width="200" height="64" rx="3" fill="#fbf7ef" stroke="#cdbfa3"/>
+      <text x="120" y="68" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#6d6256" letter-spacing="2">TRIGGER</text>
+      <text x="120" y="90" text-anchor="middle" font-family="Instrument Serif" font-size="18">claude-code starts</text>
+
+      <path d="M220 72 L260 72" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow3)"/>
+
+      <rect x="260" y="40" width="220" height="64" rx="3" fill="#fbf7ef" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="370" y="68" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#1a4d3a" letter-spacing="2">SESSIONSTART HOOK</text>
+      <text x="370" y="90" text-anchor="middle" font-family="Instrument Serif" font-size="18">read state.json</text>
+
+      <path d="M370 104 L370 144" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow3)"/>
+
+      <!-- decide -->
+      <polygon points="290,144 450,144 480,180 450,216 290,216 260,180" fill="#fbf7ef" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="370" y="174" text-anchor="middle" font-family="Instrument Serif" font-size="17">stale &gt; threshold?</text>
+      <text x="370" y="194" text-anchor="middle" font-family="Newsreader" font-style="italic" font-size="12" fill="#6d6256">per-connector decision</text>
+
+      <!-- yes branch -->
+      <path d="M480 180 L580 180" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow3)"/>
+      <text x="530" y="170" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a">YES</text>
+
+      <rect x="580" y="148" width="220" height="64" rx="3" fill="#e1ebe2" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="690" y="174" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a" letter-spacing="2">PULL + DIFF</text>
+      <text x="690" y="196" text-anchor="middle" font-family="Instrument Serif" font-size="16">contradictions → queue</text>
+
+      <!-- no branch -->
+      <path d="M260 180 L160 180" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow3)"/>
+      <text x="200" y="170" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a">NO</text>
+
+      <rect x="20" y="148" width="140" height="64" rx="3" fill="#fbf7ef" stroke="#cdbfa3"/>
+      <text x="90" y="174" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#6d6256" letter-spacing="2">SKIP PULL</text>
+      <text x="90" y="196" text-anchor="middle" font-family="Newsreader" font-style="italic" font-size="13" fill="#6d6256">use cached</text>
+
+      <!-- combine to digest -->
+      <path d="M90 212 L90 260 L370 260" stroke="#1a4d3a" stroke-width="1.5" fill="none"/>
+      <path d="M690 212 L690 260 L370 260" stroke="#1a4d3a" stroke-width="1.5" fill="none"/>
+      <path d="M370 260 L370 296" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow3)"/>
+
+      <rect x="220" y="296" width="300" height="64" rx="3" fill="#fbf7ef" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="370" y="322" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a" letter-spacing="2">PRINT DIGEST → STDOUT</text>
+      <text x="370" y="344" text-anchor="middle" font-family="Instrument Serif" font-size="18">Claude reads it as session context</text>
+    </svg>
+  </div>
+
+  <h3>Sample digest output</h3>
+
+  <pre><code>## Company Brain — joygram (last refresh: 23m ago)
+
+🔄  Connectors pulled: github (3 commits), sentry (12 events), gmail (4 threads)
+
+⚠️  Review queue (3 items pending — run /review):
+   1. Auth strategy: code imports `next-auth`
+      (was: Supabase magic-link, confirmed 2026-04-12)
+   2. Stripe shows new tier "Pro"
+      (no fact for current pricing)
+   3. ANTHROPIC_API_KEY appeared in .env
+
+🔥  Top Sentry issue: TypeError on profile (8 events, last 23m ago)
+📥  Unread Gmail (joygram label): "TestFlight invite for Mark"
+📅  Today: 2pm "Joygram founder call" with Anita</code></pre>
+
+  <p>Dense. Scannable. ~15 lines max. Both you and Claude read it.</p>
+
+  <div class="callout">
+    <span class="label">Future seam</span>
+    <p>The Sentry connector specifically is built so it can graduate from "pulled on session start" to "pulled by a background daemon" without API changes. This is where the proactive layer (auto-triage, drafted PRs from Sentry events) plugs in for v2.</p>
+  </div>
+</section>
+
+<!-- ===== 12 Contradictions ===== -->
+<section id="contradictions">
+  <h2 class="section"><span class="num">12</span>Contradiction handling</h2>
+
+  <p>The mechanic is intentionally simple. Every structured fact has a confirmation state. Only confirmed facts gate against contradictions. Unconfirmed facts silently update.</p>
+
+  <div class="diagram">
+    <div class="caption">Figure 4 &middot; Contradiction decision tree</div>
+    <svg viewBox="0 0 920 440" role="img">
+      <defs>
+        <marker id="arrow4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1a4d3a"/>
+        </marker>
+      </defs>
+
+      <!-- start -->
+      <rect x="320" y="20" width="280" height="56" rx="3" fill="#fbf7ef" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="460" y="44" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a" letter-spacing="2">INGESTION YIELDS</text>
+      <text x="460" y="64" text-anchor="middle" font-family="Instrument Serif" font-size="17">candidate fact (entity, attr, value)</text>
+
+      <path d="M460 76 L460 112" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow4)"/>
+
+      <!-- decide 1 -->
+      <polygon points="340,114 580,114 620,154 580,194 340,194 300,154" fill="#fbf7ef" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="460" y="148" text-anchor="middle" font-family="Instrument Serif" font-size="17">does (entity, attr) exist?</text>
+
+      <!-- no -->
+      <path d="M620 154 L720 154" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow4)"/>
+      <text x="670" y="146" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a">NO</text>
+
+      <rect x="720" y="120" width="180" height="64" rx="3" fill="#e1ebe2" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="810" y="146" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a" letter-spacing="2">CREATE</text>
+      <text x="810" y="168" text-anchor="middle" font-family="Newsreader" font-size="13" fill="#1f1a14">unconfirmed; await confirmation</text>
+
+      <!-- yes -->
+      <path d="M460 194 L460 232" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow4)"/>
+      <text x="468" y="218" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a">YES</text>
+
+      <!-- decide 2 -->
+      <polygon points="340,234 580,234 620,274 580,314 340,314 300,274" fill="#fbf7ef" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="460" y="270" text-anchor="middle" font-family="Instrument Serif" font-size="16">value matches current?</text>
+
+      <!-- yes -->
+      <path d="M620 274 L720 274" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow4)"/>
+      <text x="670" y="266" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a">YES</text>
+
+      <rect x="720" y="240" width="180" height="64" rx="3" fill="#fbf7ef" stroke="#cdbfa3"/>
+      <text x="810" y="266" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#6d6256" letter-spacing="2">UPDATE LAST_SEEN</text>
+      <text x="810" y="288" text-anchor="middle" font-family="Newsreader" font-style="italic" font-size="13" fill="#6d6256">no other change</text>
+
+      <!-- no -->
+      <path d="M460 314 L460 352" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow4)"/>
+      <text x="468" y="338" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a">NO</text>
+
+      <!-- decide 3 -->
+      <polygon points="280,354 460,354 500,394 460,434 280,434 240,394" fill="#fbf7ef" stroke="#1a4d3a" stroke-width="1.5"/>
+      <text x="370" y="390" text-anchor="middle" font-family="Instrument Serif" font-size="15">current is confirmed?</text>
+
+      <!-- no, silent update -->
+      <path d="M240 394 L100 394" stroke="#1a4d3a" stroke-width="1.5" fill="none" marker-end="url(#arrow4)"/>
+      <text x="170" y="386" font-family="JetBrains Mono" font-size="10" fill="#1a4d3a">NO</text>
+
+      <rect x="20" y="362" width="80" height="64" rx="3" fill="#fbf7ef" stroke="#cdbfa3"/>
+      <text x="60" y="386" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#6d6256" letter-spacing="2">SILENT</text>
+      <text x="60" y="402" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#6d6256" letter-spacing="2">UPDATE</text>
+
+      <!-- yes, review queue -->
+      <path d="M500 394 L640 394" stroke="#a8472a" stroke-width="1.5" fill="none" marker-end="url(#arrow4)"/>
+      <text x="565" y="386" font-family="JetBrains Mono" font-size="10" fill="#a8472a">YES</text>
+
+      <rect x="640" y="362" width="260" height="64" rx="3" fill="#f4e4dc" stroke="#a8472a" stroke-width="1.5"/>
+      <text x="770" y="386" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#a8472a" letter-spacing="2">REVIEW QUEUE</text>
+      <text x="770" y="406" text-anchor="middle" font-family="Newsreader" font-size="12.5" fill="#1f1a14">end old window, open candidate window</text>
+    </svg>
+  </div>
+
+  <h3>The /review experience</h3>
+
+  <p><code>/review</code> walks the queue interactively. For each pending contradiction:</p>
+
+  <pre><code>$ /review
+
+[1/3] auth_strategy
+   confirmed: "Supabase magic-link" (since 2026-04-12, source: manual_init)
+   proposed:  "NextAuth"             (today, source: github_diff, EXTRACTED)
+
+   evidence: app/auth/[...nextauth]/route.ts imports NextAuth
+             package.json adds "next-auth": "^5.0.0"
+
+   [a] accept proposal — close old window, confirm new
+   [k] keep current — mark proposed as rejected
+   [s] skip — leave in queue
+   [n] add note and skip
+   &gt; _</code></pre>
+</section>
+
+<!-- ===== 13 Bridge ===== -->
+<section id="bridge">
+  <h2 class="section"><span class="num">13</span>Free-text → structured bridge</h2>
+
+  <p class="lede">This is what makes the system "self-improving" rather than passive.</p>
+
+  <p>When the free-text side ingests new prose (a Gmail thread, a Notion page edit, a Doc), an LLM extractor runs over the chunk and asks: <em>does this contain a claim about any tracked attribute?</em> If yes, it produces a candidate fact, tagged <code>INFERRED</code>, that flows through the same review-queue mechanism as connector-extracted facts.</p>
+
+  <h3>Worked example</h3>
+
+  <pre><code><span class="tok-c">— Gmail thread ingested:</span>
+
+  Subject: "Switching auth providers"
+  Body:    "...we're moving from Supabase magic-link to
+            NextAuth this week, the migration is on staging now..."
+
+<span class="tok-c">— LLM extractor output:</span>
+
+  candidate {
+    entity:     "joygram",
+    attribute:  "auth_strategy",
+    value:      "NextAuth",
+    confidence: "INFERRED",
+    source:     "gmail:thread_18a12c",
+    evidence:   "we're moving from Supabase magic-link to NextAuth"
+  }
+
+<span class="tok-c">— Compared against confirmed value:</span>
+
+  joygram.auth_strategy = "Supabase magic-link" (confirmed 2026-04-12)
+  &rArr; CONTRADICTION &rArr; review queue</code></pre>
+
+  <p>The user later resolves it via <code>/review</code>. If accepted, the prose-derived fact is promoted to <code>EXTRACTED</code> on confirmation. If rejected, it's logged so the extractor doesn't surface the same prose chunk twice.</p>
+
+  <div class="callout warn">
+    <span class="label">Risk</span>
+    <p>This is the most LLM-judgment-heavy part of the system. Quality depends on the extractor reading prose and matching it to entity slots accurately. v1 mitigations: (1) <code>INFERRED</code> proposals always flow through human review — never silent update, (2) evidence quote is mandatory and shown in <code>/review</code>, (3) rejected proposals are remembered so the same chunk can't re-trigger.</p>
+  </div>
+</section>
+
+<!-- ===== 14 Query interface ===== -->
+<section id="query">
+  <h2 class="section"><span class="num">14</span>Query interface</h2>
+
+  <p>Three layers, each with a distinct job.</p>
+
+  <h3>Layer 1 &middot; SessionStart digest</h3>
+  <p>Always-on baseline. Injected by the SessionStart hook (see Section 11 for sample). Both you and Claude read it. ~200–500 tokens, ~15 lines.</p>
+
+  <h3>Layer 2 &middot; MCP server tools</h3>
+  <p>A local MCP server the plugin ships. Claude calls these naturally during a session.</p>
+
+  <table>
+    <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>get_fact(entity, attribute)</code></td><td>Structured fact lookup with full validity-window history</td></tr>
+      <tr><td><code>list_facts(entity)</code></td><td>All confirmed facts about an entity</td></tr>
+      <tr><td><code>search_notes(query, since?)</code></td><td>Hybrid embedding + BM25 search over the free-text index</td></tr>
+      <tr><td><code>recent_events(connector?, since?)</code></td><td>Time-range query — "Sentry events in last 24h"</td></tr>
+      <tr><td><code>review_queue()</code></td><td>List pending contradictions</td></tr>
+      <tr><td><code>add_note(text, tags?)</code></td><td>Claude writes a free-form note into the store</td></tr>
+      <tr><td><code>propose_fact(entity, attribute, value, evidence)</code></td><td>Claude proposes a structured fact — never auto-confirmed; goes to review queue</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Layer 3 &middot; Slash commands</h3>
+
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>/company-brain init</code></td><td>First-time setup (Section 10)</td></tr>
+      <tr><td><code>/refresh [connector]</code></td><td>Force pull, synchronous and verbose</td></tr>
+      <tr><td><code>/review</code></td><td>Walk the contradiction queue interactively</td></tr>
+      <tr><td><code>/brain &lt;query&gt;</code></td><td>Ad-hoc natural-language query against the store, returns markdown</td></tr>
+      <tr><td><code>/note &lt;text&gt;</code></td><td>Quick user-written note into <code>.company-brain/notes/</code></td></tr>
+      <tr><td><code>/explain &lt;fact&gt;</code></td><td>Show full validity-window history of a fact, with all sources</td></tr>
+      <tr><td><code>/connect &lt;name&gt;</code></td><td>Add a new connector after init</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===== 15 Write path ===== -->
+<section id="write">
+  <h2 class="section"><span class="num">15</span>Write path</h2>
+
+  <p>Claude can write. The brain is not a passive mirror — conversations themselves produce knowledge.</p>
+
+  <table>
+    <thead><tr><th>What</th><th>Who can write</th><th>Confirmation gate?</th></tr></thead>
+    <tbody>
+      <tr><td>Free-form markdown notes (<code>add_note</code>, <code>/note</code>)</td><td>Claude or user</td><td>None — notes are append-only, attributed, timestamped</td></tr>
+      <tr><td>Structured fact proposals (<code>propose_fact</code>)</td><td>Claude</td><td>Always — goes to review queue, never auto-confirmed</td></tr>
+      <tr><td>Structured fact confirmation</td><td>User only (via <code>/review</code> or init)</td><td>n/a — this is the gate</td></tr>
+      <tr><td>Connector data (re-pulls)</td><td>Connectors</td><td>Auto-update if unconfirmed; review queue if contradicts confirmed</td></tr>
+    </tbody>
+  </table>
+
+  <p>The asymmetry is deliberate: Claude can <strong>add context</strong> freely (notes), but cannot <strong>change ground truth</strong> (confirmed facts) without human review. Solves the "Claude figured out something useful in this session and forgets it next time" problem without the "hallucinated facts contaminate the brain" risk.</p>
+</section>
+
+<!-- ===== 16 Out of scope ===== -->
+<section id="scope">
+  <h2 class="section"><span class="num">16</span>Out of v1</h2>
+
+  <p>Explicit non-goals. Each is defensible to add later; building any of them in v1 wrecks the evening budget.</p>
+
+  <table>
+    <thead><tr><th>Item</th><th>Why deferred</th><th>v2 trigger</th></tr></thead>
+    <tbody>
+      <tr><td>Social media ingestion (TikTok / X / Instagram analytics)</td><td>No usable APIs without paid tiers or business approval</td><td>Reach for it when GTM analysis becomes the dominant query type</td></tr>
+      <tr><td>Cross-project queries</td><td>In-repo per-project storage means no shared index</td><td>When you actually catch yourself wanting to ask a question that spans projects</td></tr>
+      <tr><td>Hosted / cloud sync</td><td>Premature infra; privacy implications for OSS distribution</td><td>When multi-machine or multi-collaborator becomes a real constraint</td></tr>
+      <tr><td>Web UI / dashboard</td><td>Terminal-native is the wedge; SessionStart digest is the dashboard</td><td>If a non-terminal user persona ever matters</td></tr>
+      <tr><td>Background daemon</td><td>SessionStart hook covers ~80% of freshness needs</td><td>When you want proactive Sentry triage between sessions</td></tr>
+      <tr><td>Multi-user / collaboration</td><td>Solo-founder framing</td><td>If anyone else uses your projects' company-brain</td></tr>
+      <tr><td>Knowledge graph (entities + relationships)</td><td>Key-value with temporal windows is sufficient for v1's queries</td><td>When questions like "what depends on Supabase?" become common</td></tr>
+      <tr><td>Free-text aging / summarization</td><td>v1 retention policy: keep everything, recency-weight at retrieval</td><td>When the chunk index hits a size that affects retrieval latency</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===== 17 Open questions ===== -->
+<section id="open">
+  <h2 class="section"><span class="num">17</span>Open questions</h2>
+
+  <p>Unresolved at the v1 design level. Each should be resolved during implementation, not before.</p>
+
+  <ol>
+    <li><strong>Embedding model choice.</strong> Local (e.g. <code>nomic-embed-text</code> via Ollama) or API (OpenAI / Voyage)? Local respects path-C "anyone can install"; API is faster and higher-quality. Likely answer: support both, default to local with API as opt-in.</li>
+    <li><strong>SQLite vector backend.</strong> <code>sqlite-vec</code> (newer, simpler) vs <code>sqlite-vss</code> (older, slower)? Either is fine; pick when implementing.</li>
+    <li><strong>Staleness thresholds per connector.</strong> What's "stale" for Sentry (15m? 5m?) vs Notion (24h?) vs GitHub (per-commit, via webhook eventually)? Defaults guessed in spec; tune in real use.</li>
+    <li><strong>Hook output token budget.</strong> 200 tokens? 500? 1000? Affects how much we summarize. Empirical question — measure how it feels in practice.</li>
+    <li><strong>Plugin distribution.</strong> Anthropic-curated marketplace, GitHub direct install, both? Defer until v1 actually works.</li>
+    <li><strong>Manifest schema versioning.</strong> When the watch-list grows, how do existing projects migrate? <code>manifest.yaml</code> needs a schema version field; migration tooling deferred.</li>
+  </ol>
+</section>
+
+<!-- ===== 18 YC ===== -->
+<section id="yc">
+  <h2 class="section"><span class="num">18</span>Connection to YC RFS</h2>
+
+  <p>Three of YC's Summer 2026 RFS items map onto this design directly. Worth being honest about which:</p>
+
+  <table>
+    <thead><tr><th>RFS item</th><th>Quoted ask</th><th>How Company Brain addresses it</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>The AI Operating System for Companies</strong></td>
+        <td><em>"the best AI-native companies have figured out something most haven't: they've made their entire company queryable... a connective layer turning company artifacts into a self-improving loop."</em></td>
+        <td>Direct match. The connective layer is the hybrid store; the self-improving loop is the LLM bridge from prose to structured facts.</td>
+      </tr>
+      <tr>
+        <td><strong>Company Brain</strong></td>
+        <td><em>"the biggest blocker is no longer the models. Now the blocker is the domain knowledge"</em> — wants knowledge as <em>"executable skills files for AI."</em></td>
+        <td>The MCP tools and the SessionStart digest are the executable surface.</td>
+      </tr>
+      <tr>
+        <td><strong>Software for Agents</strong></td>
+        <td><em>"the next trillion users on the internet won't be people, they'll be AI agents... software must be rebuilt with machine-readable interfaces."</em></td>
+        <td>The whole thing ships as a Claude Code plugin — MCP tools + slash commands. Machine-readable by construction.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>This isn't a YC pitch. It's path-C: solve the problem honestly, ship as open-source plugin, let the dogfooding speak. If it works for joygram + PoolShark + Curiso, it's interesting. If it's interesting, the company-version conversation gets to happen — but that's a v3+ question, not a v1 question.</p>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+  <div>company-brain &middot; v1 design &middot; 2026-05-04</div>
+  <div>open the implementation plan when this is approved</div>
+</footer>
+
+</div>
+
+</body>
+</html>

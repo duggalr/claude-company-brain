@@ -1,0 +1,10 @@
+# Per-project brain data (each developer maintains their own)
+.company-brain/
+
+# Unrelated stack — not part of this plugin
+joygram-stack/
+
+# Node
+node_modules/
+*.log
+.DS_Store

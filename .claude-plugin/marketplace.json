@@ -1,0 +1,13 @@
+{
+  "name": "dev-plugins",
+  "owner": {
+    "name": "Rahul"
+  },
+  "plugins": [
+    {
+      "name": "company-brain",
+      "source": "./company-brain",
+      "description": "Per-project memory layer for AI agents — continuously fetched, contradiction-aware, queryable."
+    }
+  ]
+}
