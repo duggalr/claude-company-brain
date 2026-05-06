@@ -72,6 +72,7 @@ Typical flow when adding one connector to an existing brain: `/company-brain:sta
 | Command | Purpose | Modifies state? |
 |---|---|---|
 | `/company-brain:triage-sentry` | Drafts an analyst-flavored assessment for top unresolved Sentry errors. Writes per-issue markdown files to `.company-brain/agent-proposals/sentry/<date>/`. Read-only against external services. | Yes (writes proposal files) |
+| `/company-brain:sentry-watcher` | Daemon-invoked watcher. Diffs Sentry state, triages new/escalating issues, writes proposals + emits JSON summary. Designed to run via `launchd` every 15 min with a Bash wrapper. See [docs/agents/sentry-watcher-setup.md](docs/agents/sentry-watcher-setup.md). | Yes (writes proposals + state) |
 
 See [docs/agents/triage-sentry.md](docs/agents/triage-sentry.md) for details and sample output.
 
@@ -120,6 +121,7 @@ Implementation plans live at [`../plans/`](../plans/).
 | 4 Task 3 — PostHog + GitHub + GA4 (OAuth, PAT, service-account-JSON respectively) | ✅ shipped |
 | Layer 2 — Dashboard layer (config, cache, digest section, slash commands) | ✅ shipped |
 | Layer 3 Task 1 — Sentry triage agent (manual slash command) | ✅ shipped |
+| Layer 3 Task 2 — Sentry watcher daemon (Stage 1: read-only, email notifications) | ✅ shipped |
 | 3 — `/review` UX (interactive contradiction loop) | 🛣 next |
 | 4 Tasks 4+ — Notion, Gmail, GCal, Drive | 🛣 incremental |
 | 5 — Free-text / notes side (chunks, embeddings, BM25) | 🛣 |
