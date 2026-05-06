@@ -1,20 +1,18 @@
 ---
 description: Show or refresh the Company Brain dashboard for this project. /dashboard reads the cache (fast, no MCP calls). /dashboard --refresh re-queries every enabled query in dashboard-config.yaml; if no config exists yet, walks you through a setup conversation. /dashboard --refresh <id-or-connector> selectively refreshes one query or all queries on one connector.
 disable-model-invocation: true
-arguments: [refresh_flag, target]
 argument-hint: "[--refresh] [<query-id-or-connector>]"
 ---
 
-You are running the Company Brain dashboard command. The user typed `/company-brain:dashboard $refresh_flag $target`.
+You are running the Company Brain dashboard command.
 
 ## Step 0 — Determine mode
 
-Trim and inspect the arguments.
+Look at what the user typed after `/company-brain:dashboard`. Read all the args the user passed (Claude Code passes them through as part of the slash invocation).
 
-- If `$refresh_flag` is `--refresh`:
-  - If `$target` is empty → **REFRESH ALL** (Step C below).
-  - If `$target` is non-empty → **SELECTIVE REFRESH** (Step D below).
-- Otherwise (`$refresh_flag` is empty or anything else) → **READ** (Step B below).
+- If the args include `--refresh` AND no other non-flag token follows it → **REFRESH ALL** (Step C below).
+- If the args include `--refresh` AND a non-flag token follows it (e.g. `--refresh sentry` or `--refresh sentry_unresolved`) → **SELECTIVE REFRESH** (Step D below). Treat the second token as the target.
+- Otherwise (args empty or no `--refresh`) → **READ** (Step B below).
 
 Either mode requires a brain. Run via Bash:
 
@@ -198,7 +196,7 @@ Then proceed to C3.
 
 For each query in the config where `disabled !== true`:
 
-1. Confirm the connector is wired (manifest has the corresponding `connectors.<name>` block AND `claude mcp list` would show it). If not, mark this query as `status: "skipped"` with `error: "connector <name> not wired"` — do not call the MCP.
+1. Confirm the connector is wired by checking the manifest has the corresponding `connectors.<name>` block. If not, mark this query as `status: "skipped"` with `error: "connector <name> not wired"` — do not call the MCP.
 2. Otherwise, call the appropriate MCP using the query's `description` as your instruction. Different connectors have different MCP tool names:
    - `sentry` → `@sentry` MCP
    - `supabase` → `@supabase` MCP
@@ -271,13 +269,13 @@ remove, or modify queries.
 
 ### D1. Resolve target
 
-The user passed `$target` (e.g. `sentry` or `sentry_unresolved`). Read the existing config (Step A already did this).
+The user passed a target token (e.g. `sentry` or `sentry_unresolved`) after `--refresh`. Read the existing config (Step A already did this).
 
 If `NO_CONFIG`, tell the user *"No dashboard config yet — run `/company-brain:dashboard --refresh` (no target) to set one up first."* and stop.
 
 Match the target:
-- If any query in the config has `id === $target`: refresh just that query.
-- Else if any query has `connector === $target`: refresh all queries with that connector.
+- If any query in the config has `id` matching the target: refresh just that query.
+- Else if any query has `connector` matching the target: refresh all queries with that connector.
 - Else: tell the user *"No query or connector named '<target>' in dashboard-config.yaml. Known queries: <list of ids>. Known connectors in config: <list of connectors>."* and stop.
 
 ### D2. Read the existing cache
