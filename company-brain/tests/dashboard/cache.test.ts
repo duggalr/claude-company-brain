@@ -91,6 +91,70 @@ describe('readDashboardCache', () => {
     expect(cache?.queries[1].error).toBe('PostHog 401');
     expect(cache?.queries[2].status).toBe('skipped');
   });
+
+  it('returns null when a query has an invalid status value', () => {
+    writeFileSync(
+      join(brainDir, 'dashboard-cache.json'),
+      JSON.stringify({
+        version: '2.0',
+        refreshed_at: '...',
+        project: 'p',
+        queries: [
+          { id: 'q1', status: 'pending', digest_line: null, inline_block: null, data: null, error: null },
+        ],
+      })
+    );
+    expect(readDashboardCache(tmp)).toBeNull();
+  });
+
+  it('returns null when a query is missing required fields', () => {
+    writeFileSync(
+      join(brainDir, 'dashboard-cache.json'),
+      JSON.stringify({
+        version: '2.0',
+        refreshed_at: '...',
+        project: 'p',
+        queries: [
+          { id: 'q1', status: 'ok' /* missing digest_line, inline_block, data, error */ },
+        ],
+      })
+    );
+    expect(readDashboardCache(tmp)).toBeNull();
+  });
+
+  it('returns null when a query digest_line has the wrong type', () => {
+    writeFileSync(
+      join(brainDir, 'dashboard-cache.json'),
+      JSON.stringify({
+        version: '2.0',
+        refreshed_at: '...',
+        project: 'p',
+        queries: [
+          { id: 'q1', status: 'ok', digest_line: 42, inline_block: null, data: {}, error: null },
+        ],
+      })
+    );
+    expect(readDashboardCache(tmp)).toBeNull();
+  });
+
+  it('accepts queries where digest_line and inline_block are explicitly null on error/skipped', () => {
+    writeFileSync(
+      join(brainDir, 'dashboard-cache.json'),
+      JSON.stringify({
+        version: '2.0',
+        refreshed_at: '...',
+        project: 'p',
+        queries: [
+          { id: 'q1', status: 'error', digest_line: null, inline_block: null, data: null, error: 'boom' },
+        ],
+      })
+    );
+    const cache = readDashboardCache(tmp);
+    expect(cache).not.toBeNull();
+    expect(cache?.queries[0].status).toBe('error');
+    expect(cache?.queries[0].digest_line).toBeNull();
+    expect(cache?.queries[0].error).toBe('boom');
+  });
 });
 
 describe('formatRelativeAge', () => {

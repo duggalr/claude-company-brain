@@ -39,7 +39,36 @@ export function readDashboardCache(projectPath: string): DashboardCache | null {
   if (typeof obj.project !== 'string') return null;
   if (!Array.isArray(obj.queries)) return null;
 
-  return obj as unknown as DashboardCache;
+  const queries: CachedQuery[] = [];
+  for (const raw of obj.queries) {
+    if (!raw || typeof raw !== 'object') return null;
+    const q = raw as Record<string, unknown>;
+    if (
+      typeof q.id !== 'string' ||
+      (q.status !== 'ok' && q.status !== 'error' && q.status !== 'skipped') ||
+      !(q.digest_line === null || typeof q.digest_line === 'string') ||
+      !(q.inline_block === null || typeof q.inline_block === 'string') ||
+      !(q.error === null || typeof q.error === 'string') ||
+      !('data' in q)
+    ) {
+      return null;
+    }
+    queries.push({
+      id: q.id,
+      status: q.status,
+      digest_line: q.digest_line as string | null,
+      inline_block: q.inline_block as string | null,
+      data: q.data,
+      error: q.error as string | null,
+    });
+  }
+
+  return {
+    version: obj.version,
+    refreshed_at: obj.refreshed_at,
+    project: obj.project,
+    queries,
+  };
 }
 
 /**

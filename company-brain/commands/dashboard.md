@@ -192,9 +192,13 @@ Tell user: *"Saved <N> queries to dashboard-config.yaml. Refreshing now..."*
 
 Then proceed to C3.
 
-### C3. Execute every enabled query
+### C3. Execute every query in the config
 
-For each query in the config where `disabled !== true`:
+For each query in the config:
+
+**If `disabled === true`:** do NOT call any MCP. Build a `CachedQuery` with `status: "skipped"`, `data: null`, `digest_line: null`, `inline_block: null`, and `error: "disabled in config"`. Skip to the next query.
+
+**Otherwise:**
 
 1. Confirm the connector is wired by checking the manifest has the corresponding `connectors.<name>` block. If not, mark this query as `status: "skipped"` with `error: "connector <name> not wired"` — do not call the MCP.
 2. Otherwise, call the appropriate MCP using the query's `description` as your instruction. Different connectors have different MCP tool names:
