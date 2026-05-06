@@ -252,3 +252,158 @@ connectors:
     expect(digest).toContain('connectors.ga4.service_account_path');
   });
 });
+
+describe("formatDigest: Today's numbers section", () => {
+  let tmp: string;
+
+  beforeEach(() => {
+    tmp = mkdtempSync(join(tmpdir(), 'cb-dash-'));
+  });
+
+  afterEach(() => {
+    rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it("omits the section when no cache file exists", async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).not.toContain("Today's numbers");
+  });
+
+  it("emits each cached digest_line in order", async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    const cache = {
+      version: '2.0',
+      refreshed_at: new Date().toISOString(),
+      project: 'tmp',
+      queries: [
+        {
+          id: 'sentry_unresolved',
+          status: 'ok',
+          digest_line: '🔥 Sentry: 7 unresolved · top = TypeError on /profile (142 events, 2h ago)',
+          inline_block: '...',
+          data: { unresolved_count: 7 },
+          error: null,
+        },
+        {
+          id: 'supabase_user_tables',
+          status: 'ok',
+          digest_line: '🗄  Supabase: users 247 · messages 8,492',
+          inline_block: '...',
+          data: { tables: [] },
+          error: null,
+        },
+      ],
+    };
+    writeFileSync(join(tmp, '.company-brain/dashboard-cache.json'), JSON.stringify(cache));
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain("Today's numbers");
+    expect(digest).toContain('🔥 Sentry: 7 unresolved');
+    expect(digest).toContain('🗄  Supabase: users 247');
+    expect(digest).toContain('Run `/company-brain:dashboard --refresh`');
+
+    // order preserved
+    const sentryIdx = digest.indexOf('🔥 Sentry');
+    const supabaseIdx = digest.indexOf('🗄  Supabase');
+    expect(sentryIdx).toBeLessThan(supabaseIdx);
+  });
+
+  it("renders error queries with a refresh-failed line", async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    const cache = {
+      version: '2.0',
+      refreshed_at: new Date().toISOString(),
+      project: 'tmp',
+      queries: [
+        {
+          id: 'posthog_top_events_7d',
+          status: 'error',
+          digest_line: null,
+          inline_block: null,
+          data: null,
+          error: 'PostHog returned 401',
+        },
+      ],
+    };
+    writeFileSync(join(tmp, '.company-brain/dashboard-cache.json'), JSON.stringify(cache));
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('⚠ posthog_top_events_7d: refresh failed');
+    expect(digest).toContain('PostHog returned 401');
+  });
+
+  it("renders skipped queries with a skipped line", async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    const cache = {
+      version: '2.0',
+      refreshed_at: new Date().toISOString(),
+      project: 'tmp',
+      queries: [
+        {
+          id: 'stripe_mrr',
+          status: 'skipped',
+          digest_line: null,
+          inline_block: null,
+          data: null,
+          error: 'connector stripe not wired',
+        },
+      ],
+    };
+    writeFileSync(join(tmp, '.company-brain/dashboard-cache.json'), JSON.stringify(cache));
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('○ stripe_mrr: skipped');
+    expect(digest).toContain('connector stripe not wired');
+  });
+
+  it("shows the relative age in the section header", async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    const refreshed = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
+    const cache = {
+      version: '2.0',
+      refreshed_at: refreshed,
+      project: 'tmp',
+      queries: [
+        {
+          id: 'sentry_unresolved',
+          status: 'ok',
+          digest_line: '🔥 Sentry: 0 unresolved',
+          inline_block: '...',
+          data: {},
+          error: null,
+        },
+      ],
+    };
+    writeFileSync(join(tmp, '.company-brain/dashboard-cache.json'), JSON.stringify(cache));
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toMatch(/refreshed \dh ago/);
+  });
+
+  it("omits the section when cache has zero queries", async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    const cache = {
+      version: '2.0',
+      refreshed_at: new Date().toISOString(),
+      project: 'tmp',
+      queries: [],
+    };
+    writeFileSync(join(tmp, '.company-brain/dashboard-cache.json'), JSON.stringify(cache));
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).not.toContain("Today's numbers");
+  });
+});

@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { openDb } from '../storage/db.js';
 import { readManifest, type Manifest } from '../init/manifest.js';
+import { readDashboardCache, formatRelativeAge, type DashboardCache } from '../dashboard/cache.js';
 import type { Database } from 'better-sqlite3';
 
 export interface FormatDigestInput {
@@ -36,6 +37,8 @@ export function formatDigest(input: FormatDigestInput): string {
     .prepare(`SELECT entity, attribute, value, confirmed FROM facts WHERE valid_to IS NULL ORDER BY entity, attribute`)
     .all() as FactRowRaw[];
 
+  const cache = readDashboardCache(input.projectPath);
+
   const lines: string[] = [];
   lines.push(`## Company Brain — ${manifest.project}`);
   lines.push('');
@@ -50,6 +53,12 @@ export function formatDigest(input: FormatDigestInput): string {
   if (connectorLines.length > 0) {
     lines.push('Connectors:');
     lines.push(...connectorLines);
+  }
+
+  const dashLines = renderDashboardForDigest(cache);
+  if (dashLines.length > 0) {
+    lines.push('');
+    lines.push(...dashLines);
   }
 
   lines.push('');
@@ -118,5 +127,34 @@ function renderConnectorsForDigest(manifest: Manifest): string[] {
     }
   }
 
+  return lines;
+}
+
+/**
+ * Render the "Today's numbers" section directly from the cache.
+ * Layout only — does not interpret query data; just emits the digest_line
+ * strings that /company-brain:dashboard --refresh wrote into the cache.
+ */
+function renderDashboardForDigest(cache: DashboardCache | null): string[] {
+  if (!cache) return [];
+  if (!cache.queries || cache.queries.length === 0) return [];
+
+  const age = formatRelativeAge(cache.refreshed_at);
+  const lines: string[] = [];
+  lines.push(`### Today's numbers (cached, refreshed ${age})`);
+  lines.push('');
+
+  for (const q of cache.queries) {
+    if (q.status === 'ok' && q.digest_line) {
+      lines.push(q.digest_line);
+    } else if (q.status === 'error') {
+      lines.push(`⚠ ${q.id}: refresh failed (${q.error ?? 'unknown'})`);
+    } else if (q.status === 'skipped') {
+      lines.push(`○ ${q.id}: skipped (${q.error ?? 'connector not wired'})`);
+    }
+  }
+
+  lines.push('');
+  lines.push('Run `/company-brain:dashboard --refresh` to update.');
   return lines;
 }
