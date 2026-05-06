@@ -55,6 +55,12 @@ Wait for the user's response.
 
 ## Step 4 — Handle the action
 
+**Write convention.** Whenever an action below says "rewrite YAML," do the following:
+- Use the **Write tool** (never Bash/sed) against `$PWD/.company-brain/dashboard-config.yaml`.
+- Always emit `version: "1.0"` first, then `queries:` in their current order (unless the action is `reorder`).
+- Pretty-printed YAML (two-space indent), `description:` and `digest_format:` as `|` block scalars.
+- Comments in the existing file may be lost on rewrite — that's acceptable.
+
 ### add
 
 The user gave a natural-language description (e.g. *"add a query that shows the top 3 sentry errors from the last 24 hours"*).
@@ -83,7 +89,9 @@ Confirm with user (*"Remove query #<N> (<id>)? This won't delete the cached data
 
 ### edit
 
-Show the full current query block. Ask what to change. Apply, rewrite YAML, confirm. Offer to refresh that query.
+Show the full current query block. The user may change `label`, `description`, or `digest_format`. To change the `id`, use `### rename` instead. To change the `connector`, remove and re-add the query (changing connector typically requires a new description anyway).
+
+Ask which field they want to edit and the new value. Apply the change, rewrite YAML per the Write convention. Confirm: *"Updated. Want to refresh this query now? (`/company-brain:dashboard --refresh <id>`)"*
 
 ### disable / enable
 
@@ -95,7 +103,13 @@ Validate the new id is snake_case, doesn't collide with existing ids. Rewrite YA
 
 ### reorder
 
-Read the user's new order, validate all ids are accounted for, rewrite YAML in that order.
+Ask: *"Type the new order as a comma-separated list of numbers from the listing above (e.g. `2, 1, 3`)."* Wait for the user.
+
+Validate:
+- Every existing query number appears exactly once. If a number is missing or duplicated, tell the user *"That doesn't account for all <N> queries — try again."* and re-prompt.
+- If the user types ids instead of numbers, accept that too — same validation (every existing id appears exactly once).
+
+Once validated, reorder `queries[]` in the YAML to match. Rewrite YAML per the Write convention. Confirm: *"Reordered."*
 
 ### done
 
