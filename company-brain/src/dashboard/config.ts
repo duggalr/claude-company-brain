@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 
@@ -67,6 +67,8 @@ export function readDashboardConfig(projectPath: string): DashboardConfig | null
 
 export function writeDashboardConfig(projectPath: string, config: DashboardConfig): void {
   const p = dashboardConfigPath(projectPath);
+  const brainDir = join(projectPath, '.company-brain');
+  if (!existsSync(brainDir)) mkdirSync(brainDir, { recursive: true });
   const tmp = `${p}.tmp`;
   writeFileSync(tmp, stringifyYaml(config), 'utf8');
   renameSync(tmp, p);

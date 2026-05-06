@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -156,6 +156,30 @@ describe('writeDashboardConfig', () => {
     writeDashboardConfig(tmp, cfg);
     const round = readDashboardConfig(tmp);
     expect(round).toEqual(cfg);
+  });
+
+  it('creates .company-brain/ if it does not exist', () => {
+    const fresh = mkdtempSync(join(tmpdir(), 'cb-cfg-fresh-'));
+    try {
+      expect(existsSync(join(fresh, '.company-brain'))).toBe(false);
+      const cfg: DashboardConfig = {
+        version: '1.0',
+        queries: [
+          {
+            id: 'q1',
+            connector: 'sentry',
+            label: 'Q1',
+            description: 'desc',
+            digest_format: 'fmt',
+          },
+        ],
+      };
+      writeDashboardConfig(fresh, cfg);
+      expect(existsSync(join(fresh, '.company-brain/dashboard-config.yaml'))).toBe(true);
+      expect(readDashboardConfig(fresh)).toEqual(cfg);
+    } finally {
+      rmSync(fresh, { recursive: true, force: true });
+    }
   });
 
   it('produces a YAML file readable by humans', () => {
