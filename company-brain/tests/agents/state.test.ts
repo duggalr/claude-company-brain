@@ -71,6 +71,29 @@ describe('readSentryWatcherState', () => {
     expect(state?.issues['12345'].last_event_count).toBe(142);
   });
 
+  it('accepts null for last_triaged_at and last_proposal_path on never-triaged entries', () => {
+    mkdirSync(join(tmp, '.company-brain/agent-state'), { recursive: true });
+    writeFileSync(
+      join(tmp, '.company-brain/agent-state/sentry-watcher.json'),
+      JSON.stringify({
+        version: '1.0',
+        last_run_at: 'x',
+        issues: {
+          '12345': {
+            last_seen_at: 'x',
+            last_event_count: 5,
+            last_triaged_at: null,
+            last_proposal_path: null,
+          },
+        },
+      })
+    );
+    const state = readSentryWatcherState(tmp);
+    expect(state).not.toBeNull();
+    expect(state?.issues['12345'].last_triaged_at).toBeNull();
+    expect(state?.issues['12345'].last_proposal_path).toBeNull();
+  });
+
   it('returns null when an issue entry is missing required fields', () => {
     mkdirSync(join(tmp, '.company-brain/agent-state'), { recursive: true });
     writeFileSync(

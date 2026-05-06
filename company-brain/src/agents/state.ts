@@ -4,8 +4,8 @@ import { join, dirname } from 'node:path';
 export interface SentryWatcherIssueEntry {
   last_seen_at: string;
   last_event_count: number;
-  last_triaged_at: string;
-  last_proposal_path: string;
+  last_triaged_at: string | null;
+  last_proposal_path: string | null;
 }
 
 export interface SentryWatcherState {
@@ -44,16 +44,16 @@ export function readSentryWatcherState(projectPath: string): SentryWatcherState 
     if (
       typeof e.last_seen_at !== 'string' ||
       typeof e.last_event_count !== 'number' ||
-      typeof e.last_triaged_at !== 'string' ||
-      typeof e.last_proposal_path !== 'string'
+      !(e.last_triaged_at === null || typeof e.last_triaged_at === 'string') ||
+      !(e.last_proposal_path === null || typeof e.last_proposal_path === 'string')
     ) {
       return null;
     }
     issues[id] = {
       last_seen_at: e.last_seen_at,
       last_event_count: e.last_event_count,
-      last_triaged_at: e.last_triaged_at,
-      last_proposal_path: e.last_proposal_path,
+      last_triaged_at: e.last_triaged_at as string | null,
+      last_proposal_path: e.last_proposal_path as string | null,
     };
   }
 
