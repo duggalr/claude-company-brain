@@ -161,4 +161,25 @@ describe('sendNotification', () => {
     expect(result.sent).toBe(false);
     expect(result.error).toContain('401');
   });
+
+  it('returns sent:false with error when fetch throws', async () => {
+    mockFetch.mockRejectedValueOnce(new TypeError('fetch failed'));
+    const summary: WatcherSummary = {
+      status: 'ok',
+      project: 'joygram',
+      ran_at: '...',
+      triaged: [
+        { id: '1', title: 't', confidence: 'High', hypothesis_summary: 'h', proposal_path: 'p', trigger: 'new' },
+      ],
+      skipped: [],
+      errors: [],
+    };
+    const result = await sendNotification(summary, {
+      apiKey: 'fake_key',
+      to: 'a@b.com',
+      from: 'c@d.com',
+    });
+    expect(result.sent).toBe(false);
+    expect(result.error).toContain('fetch failed');
+  });
 });

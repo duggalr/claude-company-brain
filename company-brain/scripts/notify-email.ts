@@ -85,6 +85,7 @@ export async function sendNotification(summary: WatcherSummary, config: NotifyCo
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15_000),
     });
 
     if (!response.ok) {
@@ -105,6 +106,11 @@ async function main() {
     summary = JSON.parse(stdinText);
   } catch (e) {
     console.error('notify-email: invalid JSON on stdin');
+    process.exit(1);
+  }
+
+  if (!summary || typeof summary !== 'object' || !Array.isArray(summary.triaged) || typeof summary.project !== 'string') {
+    console.error('notify-email: malformed WatcherSummary on stdin (missing required fields)');
     process.exit(1);
   }
 
