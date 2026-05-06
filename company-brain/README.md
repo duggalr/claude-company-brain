@@ -67,6 +67,14 @@ Typical flow for a new project: `/company-brain:setup` → answer prompts → do
 
 Typical flow when adding one connector to an existing brain: `/company-brain:status` to see what's missing, then `/company-brain:connect <name>` to wire it.
 
+### Proactive agents
+
+| Command | Purpose | Modifies state? |
+|---|---|---|
+| `/company-brain:triage-sentry` | Drafts an analyst-flavored assessment for top unresolved Sentry errors. Writes per-issue markdown files to `.company-brain/agent-proposals/sentry/<date>/`. Read-only against external services. | Yes (writes proposal files) |
+
+See [docs/agents/triage-sentry.md](docs/agents/triage-sentry.md) for details and sample output.
+
 ## Supported connectors
 
 | Connector | Status | Setup details |
@@ -110,6 +118,8 @@ Implementation plans live at [`../plans/`](../plans/).
 | 4 Task 1 — Sentry MCP integration (interactive setup via `/company-brain:setup`) | ✅ shipped |
 | 4 Task 2 — Supabase MCP integration (PAT-based auth, project-ref scoping) | ✅ shipped |
 | 4 Task 3 — PostHog + GitHub + GA4 (OAuth, PAT, service-account-JSON respectively) | ✅ shipped |
+| Layer 2 — Dashboard layer (config, cache, digest section, slash commands) | ✅ shipped |
+| Layer 3 Task 1 — Sentry triage agent (manual slash command) | ✅ shipped |
 | 3 — `/review` UX (interactive contradiction loop) | 🛣 next |
 | 4 Tasks 4+ — Notion, Gmail, GCal, Drive | 🛣 incremental |
 | 5 — Free-text / notes side (chunks, embeddings, BM25) | 🛣 |
