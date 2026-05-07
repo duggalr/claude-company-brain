@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -196,9 +196,25 @@ describe('listAgentDefinitions', () => {
     mkdirSync(join(tmp, '.company-brain/agents'), { recursive: true });
     writeFileSync(join(tmp, '.company-brain/agents/good.yaml'), VALID.replace('sentry-watcher', 'good'));
     writeFileSync(join(tmp, '.company-brain/agents/bad.yaml'), '::: malformed');
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const list = listAgentDefinitions(tmp);
+    warnSpy.mockRestore();
     expect(list).toHaveLength(1);
     expect(list[0].id).toBe('good');
+  });
+
+  it('warns to stderr when skipping malformed YAMLs', () => {
+    mkdirSync(join(tmp, '.company-brain/agents'), { recursive: true });
+    writeFileSync(join(tmp, '.company-brain/agents/good.yaml'), VALID.replace('sentry-watcher', 'good'));
+    writeFileSync(join(tmp, '.company-brain/agents/bad.yaml'), '::: malformed');
+
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    listAgentDefinitions(tmp);
+
+    const warnings = warnSpy.mock.calls.map((args) => args.join(' '));
+    expect(warnings.some((w) => w.includes('bad.yaml') && w.includes('skipping'))).toBe(true);
+
+    warnSpy.mockRestore();
   });
 });
 

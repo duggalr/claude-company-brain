@@ -6,8 +6,11 @@ export type AgentScheduleInterval = { type: 'interval'; seconds: number };
 export type AgentScheduleCron = { type: 'cron'; expression: string };
 export type AgentSchedule = AgentScheduleInterval | AgentScheduleCron;
 
-export type AgentNotifyVia = 'email' | 'none';
-export type AgentAuthority = 'read_only';
+const NOTIFY_VIA_VALUES = ['email', 'none'] as const;
+const AUTHORITY_VALUES = ['read_only'] as const;
+
+export type AgentNotifyVia = typeof NOTIFY_VIA_VALUES[number];
+export type AgentAuthority = typeof AUTHORITY_VALUES[number];
 
 export interface AgentDefinition {
   id: string;
@@ -34,8 +37,8 @@ function parseAgentObject(parsed: unknown): AgentDefinition | null {
   if (typeof obj.description !== 'string') return null;
   if (typeof obj.prompt !== 'string') return null;
   if (typeof obj.budget_usd_per_run !== 'number') return null;
-  if (obj.notify_via !== 'email' && obj.notify_via !== 'none') return null;
-  if (obj.authority !== 'read_only') return null;
+  if (typeof obj.notify_via !== 'string' || !NOTIFY_VIA_VALUES.includes(obj.notify_via as AgentNotifyVia)) return null;
+  if (typeof obj.authority !== 'string' || !AUTHORITY_VALUES.includes(obj.authority as AgentAuthority)) return null;
 
   if (!obj.schedule || typeof obj.schedule !== 'object') return null;
   const sched = obj.schedule as Record<string, unknown>;
@@ -54,8 +57,8 @@ function parseAgentObject(parsed: unknown): AgentDefinition | null {
     prompt: obj.prompt,
     schedule,
     budget_usd_per_run: obj.budget_usd_per_run,
-    notify_via: obj.notify_via,
-    authority: obj.authority,
+    notify_via: obj.notify_via as AgentNotifyVia,
+    authority: obj.authority as AgentAuthority,
   };
   if (typeof obj.disabled === 'boolean') def.disabled = obj.disabled;
   return def;
@@ -82,38 +85,33 @@ export function writeAgentDefinition(projectPath: string, def: AgentDefinition):
   renameSync(tmp, p);
 }
 
-export function listAgentDefinitions(projectPath: string): AgentDefinition[] {
-  const dir = join(projectPath, AGENTS_DIR_RELATIVE);
+function readAgentDir(dir: string): AgentDefinition[] {
   if (!existsSync(dir)) return [];
-  const files = readdirSync(dir).filter((f) => f.endsWith('.yaml'));
+  const files = readdirSync(dir).filter((f) => f.endsWith('.yaml')).sort();
   const out: AgentDefinition[] = [];
   for (const f of files) {
+    const filepath = join(dir, f);
     let parsed: unknown;
     try {
-      parsed = parseYaml(readFileSync(join(dir, f), 'utf8'));
-    } catch {
+      parsed = parseYaml(readFileSync(filepath, 'utf8'));
+    } catch (e) {
+      console.warn(`[company-brain] skipping malformed agent yaml: ${filepath}: ${e instanceof Error ? e.message : String(e)}`);
       continue;
     }
     const def = parseAgentObject(parsed);
-    if (def) out.push(def);
+    if (!def) {
+      console.warn(`[company-brain] skipping invalid agent definition: ${filepath} (failed schema validation)`);
+      continue;
+    }
+    out.push(def);
   }
   return out;
 }
 
+export function listAgentDefinitions(projectPath: string): AgentDefinition[] {
+  return readAgentDir(join(projectPath, AGENTS_DIR_RELATIVE));
+}
+
 export function readAgentCatalog(pluginPath: string): AgentDefinition[] {
-  const dir = join(pluginPath, 'agents');
-  if (!existsSync(dir)) return [];
-  const files = readdirSync(dir).filter((f) => f.endsWith('.yaml'));
-  const out: AgentDefinition[] = [];
-  for (const f of files) {
-    let parsed: unknown;
-    try {
-      parsed = parseYaml(readFileSync(join(dir, f), 'utf8'));
-    } catch {
-      continue;
-    }
-    const def = parseAgentObject(parsed);
-    if (def) out.push(def);
-  }
-  return out;
+  return readAgentDir(join(pluginPath, 'agents'));
 }
