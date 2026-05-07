@@ -1,0 +1,9 @@
+id: sentry-watcher
+description: Polls Sentry every 15 min; triages new and escalating issues using the same flow as /triage-sentry; writes proposals + emits JSON summary for the email notifier.
+prompt: /company-brain:sentry-watcher
+schedule:
+  type: interval
+  seconds: 900
+budget_usd_per_run: 1.00
+notify_via: email
+authority: read_only
