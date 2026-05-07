@@ -6,6 +6,9 @@ export interface PlistConfig {
   projectPath: string;
   projectSlug: string;
   homeDir: string;
+  path: string;  // PATH env var to embed in the plist's EnvironmentVariables.
+                 // Captured from the user's interactive shell at /agent-install time.
+                 // launchd's default PATH is too narrow for typical dev tool locations.
 }
 
 export function plistLabel(agentId: string, projectSlug: string): string {
@@ -17,7 +20,7 @@ export function plistFilename(agentId: string, projectSlug: string): string {
 }
 
 export function generatePlist(config: PlistConfig): string {
-  const { agent, pluginPath, projectPath, projectSlug, homeDir } = config;
+  const { agent, pluginPath, projectPath, projectSlug, homeDir, path } = config;
 
   if (agent.schedule.type === 'cron') {
     throw new Error(
@@ -51,6 +54,11 @@ export function generatePlist(config: PlistConfig): string {
   <integer>${seconds}</integer>
   <key>RunAtLoad</key>
   <true/>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>${path}</string>
+  </dict>
   <key>StandardOutPath</key>
   <string>${outPath}</string>
   <key>StandardErrorPath</key>

@@ -68,6 +68,7 @@ If `FAIL`, surface the error and stop.
 Use a Bash heredoc to write the plist directly. Substitute the values from the agent YAML:
 - `<label>` = `com.companybrain.<id>.<project-slug>`
 - `<wrapper-path>` = `$HOME/.company-brain/scripts/sentry-watcher.sh` (the copy made in Step 5)
+- The `$PATH` interpolation in the EnvironmentVariables block captures the user's interactive shell PATH at install time. launchd's default PATH is too narrow for tools like `claude` and `npx` (which typically live under `~/.local/bin` or fnm/Homebrew paths). If the captured PATH ever decays (e.g., a fnm shim goes stale across reboots), re-run `/agent-install` to refresh.
 - `<project-path>` = `$PWD`
 - `<seconds>` = the agent YAML's `schedule.seconds` value
 - `<out-path>` = `$HOME/.company-brain-logs/<id>-<project-slug>.out`
@@ -92,6 +93,11 @@ cat > "$HOME/Library/LaunchAgents/<label>.plist" <<EOF
   <integer><seconds></integer>
   <key>RunAtLoad</key>
   <true/>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>$PATH</string>
+  </dict>
   <key>StandardOutPath</key>
   <string><out-path></string>
   <key>StandardErrorPath</key>

@@ -25,10 +25,12 @@ chmod 700 ~/.company-brain
 cat > ~/.company-brain/secrets.env <<'EOF'
 RESEND_API_KEY=re_xxxxxxxxxxxxx
 NOTIFY_TO_EMAIL=you@example.com
-NOTIFY_FROM_EMAIL=Company Brain <bot@yourdomain.com>
+NOTIFY_FROM_EMAIL='Company Brain <bot@yourdomain.com>'
 EOF
 chmod 600 ~/.company-brain/secrets.env
 ```
+
+**Note:** single-quote any value containing `<`, `>`, spaces, or other shell-special characters. The wrapper script does `set -a; source secrets.env; set +a`, which means values are parsed by bash — unquoted special characters cause syntax errors. Display-name email addresses like `Company Brain <bot@yourdomain.com>` MUST be quoted.
 
 The wrapper script reads this on every run; it never goes into any repo.
 

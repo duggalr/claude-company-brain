@@ -15,6 +15,7 @@ const BASE_CONFIG: PlistConfig = {
   projectPath: '/Users/rahul/projects/joygram',
   projectSlug: 'joygram',
   homeDir: '/Users/rahul',
+  path: '/Users/rahul/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin',
 };
 
 describe('generatePlist', () => {
@@ -62,6 +63,13 @@ describe('generatePlist', () => {
     expect(xml).toContain('<string>/Users/rahul/.company-brain-logs/sentry-watcher-joygram.out</string>');
     expect(xml).toContain('<key>StandardErrorPath</key>');
     expect(xml).toContain('<string>/Users/rahul/.company-brain-logs/sentry-watcher-joygram.err</string>');
+  });
+
+  it('embeds the captured PATH in EnvironmentVariables', () => {
+    const xml = generatePlist(BASE_CONFIG);
+    expect(xml).toContain('<key>EnvironmentVariables</key>');
+    expect(xml).toContain('<key>PATH</key>');
+    expect(xml).toContain('<string>/Users/rahul/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>');
   });
 });
 
