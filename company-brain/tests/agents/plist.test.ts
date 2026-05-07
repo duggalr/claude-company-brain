@@ -29,7 +29,7 @@ describe('generatePlist', () => {
   it('includes the wrapper script path and project path in ProgramArguments', () => {
     const xml = generatePlist(BASE_CONFIG);
     expect(xml).toContain('<key>ProgramArguments</key>');
-    expect(xml).toContain('<string>/Users/rahul/plugins/company-brain/scripts/sentry-watcher.sh</string>');
+    expect(xml).toContain('<string>/Users/rahul/.company-brain/scripts/sentry-watcher.sh</string>');
     expect(xml).toContain('<string>/Users/rahul/projects/joygram</string>');
   });
 

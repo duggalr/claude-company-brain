@@ -27,10 +27,9 @@ export function generatePlist(config: PlistConfig): string {
     );
   }
 
-  // For v1 we only have one wrapper script — sentry-watcher.sh. Stage 2 will
-  // generalize to a per-agent runner that reads the agent YAML and dispatches.
-  // Future-proofing the path is fine but we hardcode to sentry-watcher.sh for v1.
-  const wrapperPath = `${pluginPath}/scripts/sentry-watcher.sh`;
+  // Wrapper lives outside ~/Documents (TCC-protected on macOS Sequoia+).
+  // /agent-install copies it from the plugin to ~/.company-brain/scripts/ at install time.
+  const wrapperPath = `${homeDir}/.company-brain/scripts/sentry-watcher.sh`;
 
   const label = plistLabel(agent.id, projectSlug);
   const outPath = `${homeDir}/.company-brain-logs/${agent.id}-${projectSlug}.out`;

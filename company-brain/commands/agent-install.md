@@ -43,11 +43,31 @@ test -f "$HOME/Library/LaunchAgents/com.companybrain.<id>.<project-slug>.plist" 
 
 If `EXISTS`, tell user *"`<id>` is already installed for this project. Use /company-brain:agent-status to see its state, /agent-uninstall to remove, or /agent-pause to disable temporarily."* Stop.
 
-## Step 5 — Generate the plist
+## Step 5 — Copy the wrapper script to a TCC-safe location
+
+macOS Sequoia+ blocks `launchd` from executing scripts under `~/Documents` (the TCC content protection). Since the plugin may live anywhere — including under `~/Documents` — the install command copies the wrapper script to `~/.company-brain/scripts/`, which is a plain dotfile dir not subject to TCC restrictions. Re-running `/agent-install` re-copies the wrapper, so plugin updates propagate.
+
+For v1, the wrapper is hardcoded to `sentry-watcher.sh` (only one agent in the catalog). Stage 2 will generalize.
+
+```bash
+mkdir -p "$HOME/.company-brain/scripts"
+cp "${CLAUDE_PLUGIN_ROOT}/scripts/sentry-watcher.sh" "$HOME/.company-brain/scripts/sentry-watcher.sh"
+chmod +x "$HOME/.company-brain/scripts/sentry-watcher.sh"
+```
+
+Verify:
+
+```bash
+test -x "$HOME/.company-brain/scripts/sentry-watcher.sh" && echo "OK" || echo "FAIL"
+```
+
+If `FAIL`, surface the error and stop.
+
+## Step 6 — Generate the plist
 
 Use a Bash heredoc to write the plist directly. Substitute the values from the agent YAML:
 - `<label>` = `com.companybrain.<id>.<project-slug>`
-- `<wrapper-path>` = `${CLAUDE_PLUGIN_ROOT}/scripts/sentry-watcher.sh` (note: for v1 the wrapper is hardcoded — Stage 2 will generalize)
+- `<wrapper-path>` = `$HOME/.company-brain/scripts/sentry-watcher.sh` (the copy made in Step 5)
 - `<project-path>` = `$PWD`
 - `<seconds>` = the agent YAML's `schedule.seconds` value
 - `<out-path>` = `$HOME/.company-brain-logs/<id>-<project-slug>.out`
@@ -81,13 +101,13 @@ cat > "$HOME/Library/LaunchAgents/<label>.plist" <<EOF
 EOF
 ```
 
-## Step 6 — Load it
+## Step 7 — Load it
 
 ```bash
 launchctl load "$HOME/Library/LaunchAgents/<label>.plist"
 ```
 
-## Step 7 — Verify
+## Step 8 — Verify
 
 ```bash
 launchctl list | grep "<label>" || echo "not_loaded"
@@ -95,7 +115,7 @@ launchctl list | grep "<label>" || echo "not_loaded"
 
 If `not_loaded`, surface the launchctl error and stop.
 
-## Step 8 — Report
+## Step 9 — Report
 
 ```
 ✓ Installed <id> for <project-slug>
