@@ -31,11 +31,12 @@ SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 # Run the watcher slash command headlessly.
 # --no-session-persistence: don't pollute the user's session list with daemon runs.
-# --max-budget-usd: per-run cost cap; protects against runaway during incidents.
 # --output-format text: we extract the JSON from the last line of stdout.
+# Note (v1): no --max-budget-usd cap. On Pro/Max subscriptions the flag is a synthetic
+# limit that doesn't reflect actual billing (subscription quota, not per-token). API-key
+# users may want to add `--max-budget-usd <N>` here as a circuit breaker.
 cd "$PROJECT_PATH"
 WATCHER_OUTPUT=$(claude -p "/company-brain:sentry-watcher" \
-  --max-budget-usd 1.00 \
   --no-session-persistence \
   --output-format text 2>&1)
 WATCHER_EXIT=$?

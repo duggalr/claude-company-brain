@@ -4,6 +4,6 @@ prompt: /company-brain:sentry-watcher
 schedule:
   type: interval
   seconds: 900
-budget_usd_per_run: 1.00
+budget_usd_per_run: 4.00
 notify_via: email
 authority: read_only
