@@ -76,6 +76,25 @@ Typical flow when adding one connector to an existing brain: `/company-brain:sta
 
 See [docs/agents/triage-sentry.md](docs/agents/triage-sentry.md) for details and sample output.
 
+### Lifecycle commands
+
+Agents are managed through these slash commands. Each operates on agent definitions in `.company-brain/agents/<id>.yaml`.
+
+| Command | Purpose | Modifies state? |
+|---|---|---|
+| `/company-brain:agent-list` | Show all installed agents + available pre-built agents from the catalog. | No |
+| `/company-brain:agent-status <id>` | Detailed status for one agent: last run, next run, recent logs, JSON summary. | No |
+| `/company-brain:agent-install <id>` | Install an agent. Copies the YAML from the catalog (if needed), generates a launchd plist, starts the daemon. | Yes |
+| `/company-brain:agent-uninstall <id>` | Stop and remove the daemon. Asks whether to also remove the agent YAML. | Yes |
+| `/company-brain:agent-pause <id>` | Stop the daemon, mark `disabled: true` in the YAML. | Yes |
+| `/company-brain:agent-resume <id>` | Clear `disabled`, restart the daemon. | Yes |
+| `/company-brain:agent-test <id>` | Run the agent's prompt once in your interactive session (no daemon, no email). | Sometimes (if the prompt writes state/proposals) |
+
+The plugin ships with a built-in agent catalog at `<plugin>/agents/`. Currently includes:
+- `sentry-watcher` — Polls Sentry every 15 min; triages new/escalating issues.
+
+User-creatable agents (via `/company-brain:agent-create`) are on the roadmap but deferred.
+
 ## Supported connectors
 
 | Connector | Status | Setup details |
@@ -122,6 +141,7 @@ Implementation plans live at [`../plans/`](../plans/).
 | Layer 2 — Dashboard layer (config, cache, digest section, slash commands) | ✅ shipped |
 | Layer 3 Task 1 — Sentry triage agent (manual slash command) | ✅ shipped |
 | Layer 3 Task 2 — Sentry watcher daemon (Stage 1: read-only, email notifications) | ✅ shipped |
+| Layer 3 Task 3 — Agent lifecycle framework (install/uninstall/pause/resume/list/status/test) | ✅ shipped |
 | 3 — `/review` UX (interactive contradiction loop) | 🛣 next |
 | 4 Tasks 4+ — Notion, Gmail, GCal, Drive | 🛣 incremental |
 | 5 — Free-text / notes side (chunks, embeddings, BM25) | 🛣 |
