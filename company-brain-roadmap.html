@@ -423,6 +423,11 @@ footer {
       <div class="row"><span class="tag shipped">shipped</span> /status-page — visual project snapshot</div>
       <p><code>/company-brain:status-page</code> generates a self-contained HTML snapshot of the project's brain — connectors with status badges, dashboard with expandable per-query details, installed agents and recent proposals, Sentry auto-PR history, and project facts — and opens it in the user's browser. Static HTML with no JS, matches the visual style of the design / strategy / roadmap docs. Re-run to refresh.</p>
     </div>
+    <div class="item-card shipped">
+      <h4>Layer 1.5 — Per-project MCP naming</h4>
+      <div class="row"><span class="tag shipped">shipped</span> Supabase / GA4 scoped per project; legacy migration in setup recipes</div>
+      <p>Connectors that scope at registration time (Supabase, GA4) now register with project-specific names like <code>supabase-joygram</code>, <code>ga4-aiedu</code>, etc. Each project's manifest stores the MCP name in <code>connectors.&lt;id&gt;.mcp_name</code>. SessionStart digest, dashboard slash command, and status command all read this field with legacy fallback. Setup recipes detect existing legacy installs and migrate them in-place (rename MCP, update manifest). Surfaced when onboarding a second project that shares a connector type with an existing project — the bug went from "blocking" to "transparent migration on next /connect."</p>
+    </div>
   </div>
 
   <p>What's not shipped: more agents on other connectors (PostHog/GA4/Supabase), more connectors (Notion/Gmail/GCal/Drive), <code>/agent-create</code> conversational agent creation, interactive HTML dashboard, OSS distribution. Plus the runtime blocker on the watcher daemon. Those are the items below.</p>

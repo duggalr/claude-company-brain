@@ -146,6 +146,7 @@ Implementation plans live at [`../plans/`](../plans/).
 | Layer 3 Task 3 — Agent lifecycle framework (install/uninstall/pause/resume/list/status/test) | ✅ shipped |
 | Layer 3 Task 4 — Sentry auto-PR (High-confidence fixes via gh CLI; multi-repo support; manual invocation) | ✅ shipped |
 | Layer 2.5 — Status page HTML (visual project snapshot, read-only, generated on demand) | ✅ shipped |
+| Layer 1.5 — Per-project MCP naming (Supabase / GA4 scoped per project for cross-project safety) | ✅ shipped |
 | 3 — `/review` UX (interactive contradiction loop) | 🛣 next |
 | 4 Tasks 4+ — Notion, Gmail, GCal, Drive | 🛣 incremental |
 | 5 — Free-text / notes side (chunks, embeddings, BM25) | 🛣 |
