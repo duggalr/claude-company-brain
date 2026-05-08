@@ -301,43 +301,74 @@ ls -la ~/.venvs/ga4-mcp/bin/ga4-mcp-server
 
 It should show an executable file. The MCP entry point is the console script `ga4-mcp-server` shipped with the package — **not** `python3 -m google_analytics_mcp` (that fails because the published docs are wrong about the module name; the actual module is `ga4_mcp`, but the console script bypasses that confusion).
 
-#### 3c. Gather property ID and service account path
+#### 3c. Compute the per-project MCP name + check current state
 
-Read `.company-brain/manifest.yaml`. Check if `connectors.ga4.property_id` and `connectors.ga4.service_account_path` are already populated (from auto-detection of `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS` env vars).
+Read `.company-brain/manifest.yaml` to get the project slug from the `project` field. The GA4 MCP for THIS project will be named `ga4-<project-slug>` (e.g., `ga4-joygram` for a project named `joygram`).
+
+This per-project naming lets multiple projects on the same machine each have their own GA4 MCP without collision. The manifest's `connectors.ga4.mcp_name` field records which name this project uses.
+
+Run:
+
+```bash
+claude mcp list
+```
+
+Identify which of these is true:
+
+- **A. `ga4-<project-slug>` already registered** — already migrated/installed. Move to 3e to verify the manifest matches.
+- **B. Legacy `ga4-analytics` registered, per-project `ga4-<project-slug>` is NOT** — migration case. Tell the user: *"Found legacy global 'ga4-analytics' MCP without project naming. Migrating to 'ga4-<project-slug>' for cross-project safety. The service account path and property_id are preserved; only the MCP name changes."* Then proceed to 3d with `MIGRATE` mode.
+- **C. Neither registered** — fresh install. Proceed to 3d with `FRESH` mode.
+
+#### 3d. Gather property_id + service account path, then register
+
+**Step 3d.i — Property ID and service account path.** Read `.company-brain/manifest.yaml`. Check if `connectors.ga4.property_id` and `connectors.ga4.service_account_path` are already populated (from auto-detection of `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS` env vars).
 
 - If both present, confirm with user: *"Detected GA4 property_id=`<id>` and service_account_path=`<path>` from your env. Use these?"* (y/n)
-- If user says n or values are missing, ask:
+- If user says no or values are missing, ask:
   - *"What's your GA4 property ID? (numeric, e.g. `123456789` — find it at GA4 Admin → Property settings → Property ID. NOT the Measurement ID starting with `G-`.)"*
   - *"What's the absolute path to your service account JSON key? (e.g. `/Users/you/.config/ga4-service-account.json`)"*
 
-#### 3d. Register the MCP
+**Step 3d.ii — Register or migrate.**
 
-Run via Bash (substitute the user's values; expand `~` in paths to absolute since the MCP runtime may not expand it):
+If MIGRATE mode (legacy `ga4-analytics` exists):
 
 ```bash
-claude mcp add ga4-analytics --scope user --transport stdio \
+claude mcp remove ga4-analytics
+claude mcp add ga4-<project-slug> --scope user --transport stdio \
   --env GOOGLE_APPLICATION_CREDENTIALS="<service-account-absolute-path>" \
   --env GA4_PROPERTY_ID="<property-id>" \
   -- /Users/<USERNAME>/.venvs/ga4-mcp/bin/ga4-mcp-server
 ```
 
-(Note the `--` separator before the command for stdio MCPs — that distinguishes flags from the subprocess arguments.)
+If FRESH mode:
 
-Verify with `claude mcp list`. Should show `ga4-analytics` with type `stdio`.
+```bash
+claude mcp add ga4-<project-slug> --scope user --transport stdio \
+  --env GOOGLE_APPLICATION_CREDENTIALS="<service-account-absolute-path>" \
+  --env GA4_PROPERTY_ID="<property-id>" \
+  -- /Users/<USERNAME>/.venvs/ga4-mcp/bin/ga4-mcp-server
+```
+
+(Note the `--` separator before the command for stdio MCPs — that distinguishes flags from the subprocess arguments. Substitute the user's actual `<project-slug>`, paths, and property ID. Expand `~` in paths to absolute since the MCP runtime may not expand it.)
+
+Verify with `claude mcp list`. Should show `ga4-<project-slug>` with type `stdio`.
 
 If the user reports the GA4 UI rejected their service-account email (Step 5 of prerequisites threw "doesn't match a Google Account"), point them at the **v1alpha API fallback** section of `docs/connectors/ga4.md` and stop — they need to complete the access binding before the MCP can work.
 
 #### 3e. Per-project manifest
 
-Edit `.company-brain/manifest.yaml`:
+Edit `.company-brain/manifest.yaml` to ensure `property_id`, `service_account_path`, AND `mcp_name` are all set:
 
 ```yaml
 connectors:
   ga4:
     property_id: "<id>"
     service_account_path: "<path>"
+    mcp_name: ga4-<project-slug>
     # auto_detected: true   ← preserve if present
 ```
+
+Use the Write tool to rewrite the manifest with these updates. Preserve any existing keys including `auto_detected: true`.
 
 **DO NOT** copy the contents of the service account JSON into the manifest. Only the *path* to the file. The file itself stays where it was downloaded (typically outside the repo).
 

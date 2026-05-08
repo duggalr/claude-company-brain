@@ -155,6 +155,26 @@ What's the conversion rate from /signup to /onboarding-complete?
 
 Claude calls `@ga4-analytics`, scoped automatically to your property.
 
+## Per-project naming
+
+The plugin registers GA4 MCPs with project-specific names (`ga4-<your-project-slug>`) so multiple projects on the same machine can each have their own GA4 property scoping. The MCP name is stored in `manifest.yaml`:
+
+```yaml
+connectors:
+  ga4:
+    property_id: "495780913"
+    service_account_path: ~/.config/ga4-service-account.json
+    mcp_name: ga4-aiedu
+```
+
+When the plugin queries `@ga4-analytics` in this project, it actually invokes `@ga4-aiedu`. Other projects on the same machine have their own MCPs (`ga4-joygram`, `ga4-poolshark`, etc.). They don't collide.
+
+### Migrating from a legacy install
+
+If you set up the plugin before per-project naming shipped, you'll have a global `ga4-analytics` MCP that's tied to one specific project's `property_id`. Re-run `/company-brain:connect ga4` (or `/company-brain:setup`) on each project that uses GA4. The recipe will detect the legacy MCP, rename it to `ga4-<project-slug>` (preserving the property_id and service account path), and write `mcp_name` to the manifest.
+
+For multiple projects, repeat per project — each gets its own per-project named MCP.
+
 ## Multi-property setup
 
 If you analyze multiple GA4 properties (e.g. joygram-prod + joygram-staging), each needs its own MCP entry with a distinct name:
