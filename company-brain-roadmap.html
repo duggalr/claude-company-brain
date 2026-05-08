@@ -418,6 +418,11 @@ footer {
       <div class="row"><span class="tag shipped">shipped</span> /triage-and-fix-sentry — git worktrees + gh CLI</div>
       <p><code>/triage-and-fix-sentry</code> extends triage with auto-PR creation for High-confidence triages with concrete code-change suggestions. Uses git worktrees for isolation (never touches your working tree); supports multi-repo fixes with cross-referenced PRs; agent writes a regression test alongside the fix; runs the test suite before opening PR. Validated end-to-end on joygram — agent correctly skipped 3 issues that didn't warrant PRs (Medium confidence, non-code "mark resolved" actions).</p>
     </div>
+    <div class="item-card shipped">
+      <h4>Layer 2.5 — Status page HTML</h4>
+      <div class="row"><span class="tag shipped">shipped</span> /status-page — visual project snapshot</div>
+      <p><code>/company-brain:status-page</code> generates a self-contained HTML snapshot of the project's brain — connectors with status badges, dashboard with expandable per-query details, installed agents and recent proposals, Sentry auto-PR history, and project facts — and opens it in the user's browser. Static HTML with no JS, matches the visual style of the design / strategy / roadmap docs. Re-run to refresh.</p>
+    </div>
   </div>
 
   <p>What's not shipped: more agents on other connectors (PostHog/GA4/Supabase), more connectors (Notion/Gmail/GCal/Drive), <code>/agent-create</code> conversational agent creation, interactive HTML dashboard, OSS distribution. Plus the runtime blocker on the watcher daemon. Those are the items below.</p>

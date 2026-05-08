@@ -62,6 +62,7 @@ That's it. Future sessions in the project auto-load the digest at session start.
 | `/company-brain:connect <name>` | Targeted: connect just one connector (e.g. `/company-brain:connect supabase`) | Yes |
 | `/company-brain:init` | Non-interactive refresh — re-runs detection, rewrites manifest auto-detect signals, refreshes facts. Use after manually editing the manifest. | Yes |
 | `/company-brain:status` | Read-only report — shows ✓ wired / ⚠ partial / ○ not configured for each supported connector + roadmap | No |
+| `/company-brain:status-page` | Generate a self-contained HTML snapshot of the project's brain (connectors, dashboard, agents, proposals, PRs, facts) and open it in your browser. Read-only; re-run to refresh. | Yes (writes `.company-brain/status.html`) |
 
 Typical flow for a new project: `/company-brain:setup` → answer prompts → done.
 
@@ -144,6 +145,7 @@ Implementation plans live at [`../plans/`](../plans/).
 | Layer 3 Task 2 — Sentry watcher daemon (Stage 1: read-only, email notifications) | ✅ shipped |
 | Layer 3 Task 3 — Agent lifecycle framework (install/uninstall/pause/resume/list/status/test) | ✅ shipped |
 | Layer 3 Task 4 — Sentry auto-PR (High-confidence fixes via gh CLI; multi-repo support; manual invocation) | ✅ shipped |
+| Layer 2.5 — Status page HTML (visual project snapshot, read-only, generated on demand) | ✅ shipped |
 | 3 — `/review` UX (interactive contradiction loop) | 🛣 next |
 | 4 Tasks 4+ — Notion, Gmail, GCal, Drive | 🛣 incremental |
 | 5 — Free-text / notes side (chunks, embeddings, BM25) | 🛣 |
