@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
 import { runInit } from '../../src/init/run.js';
@@ -250,6 +250,61 @@ connectors:
     expect(digest).toContain('ga4: detected');
     expect(digest).toContain('connectors.ga4.property_id');
     expect(digest).toContain('connectors.ga4.service_account_path');
+  });
+
+  it('renders supabase line with project-specific MCP name when mcp_name is set in manifest', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    // Manually rewrite the manifest to add mcp_name on supabase
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    const yaml = readFileSync(manifestPath, 'utf8');
+    // append a connectors.supabase block with mcp_name
+    const updated = yaml + `connectors:\n  supabase:\n    project_ref: vdpwuscueiujlkdwgewi\n    mcp_name: supabase-joygram\n`;
+    writeFileSync(manifestPath, updated);
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('@supabase-joygram');
+    expect(digest).not.toMatch(/use the @supabase MCP/);  // legacy bare name should NOT appear
+  });
+
+  it('falls back to legacy supabase MCP name when mcp_name is absent', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    const yaml = readFileSync(manifestPath, 'utf8');
+    const updated = yaml + `connectors:\n  supabase:\n    project_ref: vdpwuscueiujlkdwgewi\n`;
+    writeFileSync(manifestPath, updated);
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('use the @supabase MCP');
+  });
+
+  it('renders ga4 line with project-specific MCP name when mcp_name is set', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    const yaml = readFileSync(manifestPath, 'utf8');
+    const updated = yaml + `connectors:\n  ga4:\n    property_id: '495780913'\n    service_account_path: /tmp/sa.json\n    mcp_name: ga4-joygram\n`;
+    writeFileSync(manifestPath, updated);
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('@ga4-joygram');
+  });
+
+  it('falls back to legacy ga4-analytics MCP name when ga4 mcp_name is absent', async () => {
+    makeRepo(tmp, 'frontend', 'https://github.com/duggalr/frontend.git');
+    await runInit({ projectPath: tmp });
+
+    const manifestPath = join(tmp, '.company-brain/manifest.yaml');
+    const yaml = readFileSync(manifestPath, 'utf8');
+    const updated = yaml + `connectors:\n  ga4:\n    property_id: '495780913'\n    service_account_path: /tmp/sa.json\n`;
+    writeFileSync(manifestPath, updated);
+
+    const digest = formatDigest({ projectPath: tmp });
+    expect(digest).toContain('@ga4-analytics');
   });
 });
 

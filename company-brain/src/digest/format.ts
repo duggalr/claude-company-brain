@@ -85,8 +85,9 @@ function renderConnectorsForDigest(manifest: Manifest): string[] {
   if (ga4) {
     const propertyId = typeof ga4.property_id === 'string' ? ga4.property_id : null;
     const serviceAccountPath = typeof ga4.service_account_path === 'string' ? ga4.service_account_path : null;
+    const mcpName = typeof ga4.mcp_name === 'string' ? ga4.mcp_name : 'ga4-analytics';
     if (propertyId && serviceAccountPath) {
-      lines.push(`- ga4: property_id=${propertyId} (use the @ga4-analytics MCP)`);
+      lines.push(`- ga4: property_id=${propertyId} (use the @${mcpName} MCP)`);
     } else {
       lines.push(`- ga4: detected — please add connectors.ga4.property_id and connectors.ga4.service_account_path to .company-brain/manifest.yaml`);
     }
@@ -94,24 +95,27 @@ function renderConnectorsForDigest(manifest: Manifest): string[] {
 
   const github = connectors.github as Record<string, unknown> | undefined;
   if (github && github.auto_detected === true) {
-    lines.push(`- github: detected (use the @github MCP for live repo / issue / PR queries)`);
+    const mcpName = typeof github.mcp_name === 'string' ? github.mcp_name : 'github';
+    lines.push(`- github: detected (use the @${mcpName} MCP for live repo / issue / PR queries)`);
   }
 
   const posthog = connectors.posthog as Record<string, unknown> | undefined;
   if (posthog) {
     const projectId = typeof posthog.project_id === 'string' ? posthog.project_id : null;
+    const mcpName = typeof posthog.mcp_name === 'string' ? posthog.mcp_name : 'posthog';
     if (projectId) {
-      lines.push(`- posthog: project_id=${projectId} (use the @posthog MCP)`);
+      lines.push(`- posthog: project_id=${projectId} (use the @${mcpName} MCP)`);
     } else {
-      lines.push(`- posthog: detected (use the @posthog MCP)`);
+      lines.push(`- posthog: detected (use the @${mcpName} MCP)`);
     }
   }
 
   const sentry = connectors.sentry as Record<string, unknown> | undefined;
   if (sentry) {
     const project = typeof sentry.project === 'string' ? sentry.project : null;
+    const mcpName = typeof sentry.mcp_name === 'string' ? sentry.mcp_name : 'sentry';
     if (project) {
-      lines.push(`- sentry: project=${project} (use the @sentry MCP, scope queries to this project)`);
+      lines.push(`- sentry: project=${project} (use the @${mcpName} MCP, scope queries to this project)`);
     } else {
       lines.push(`- sentry: detected (project slug not configured — edit .company-brain/manifest.yaml)`);
     }
@@ -120,8 +124,9 @@ function renderConnectorsForDigest(manifest: Manifest): string[] {
   const supabase = connectors.supabase as Record<string, unknown> | undefined;
   if (supabase) {
     const ref = typeof supabase.project_ref === 'string' ? supabase.project_ref : null;
+    const mcpName = typeof supabase.mcp_name === 'string' ? supabase.mcp_name : 'supabase';
     if (ref) {
-      lines.push(`- supabase: project_ref=${ref} (use the @supabase MCP, scope queries to this project)`);
+      lines.push(`- supabase: project_ref=${ref} (use the @${mcpName} MCP, scope queries to this project)`);
     } else {
       lines.push(`- supabase: detected (project_ref not configured — edit .company-brain/manifest.yaml)`);
     }
