@@ -16,12 +16,12 @@ The plugin handles two concerns:
 ### One-time install (per machine)
 
 ```text
-/plugin marketplace add /path/to/marketplace-parent-dir
-/plugin install company-brain@<marketplace-name>
+/plugin marketplace add git@github.com:duggalr/claude-company-brain.git
+/plugin install company-brain@dev-plugins
 /reload-plugins
 ```
 
-(See [Claude Code plugin docs](https://code.claude.com/docs/en/plugins) for marketplace mechanics. Once published to a public marketplace, this becomes a single `/plugin install` step.)
+(See [Claude Code plugin docs](https://code.claude.com/docs/en/plugins) for marketplace mechanics. The marketplace name `dev-plugins` is set in `.claude-plugin/marketplace.json` at the repo root.)
 
 ### Per-project setup
 

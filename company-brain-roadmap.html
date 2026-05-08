@@ -354,15 +354,15 @@ footer {
 
 <header class="header">
   <div style="display:flex; align-items:center; gap:14px;">
-    <span class="status-pill">Engineering Roadmap &middot; 2026-05-06</span>
+    <span class="status-pill">Engineering Roadmap &middot; 2026-05-07</span>
   </div>
   <h1 class="title">What's<br/>next<em>.</em></h1>
-  <p class="subtitle">A working roadmap for Company Brain — what's queued, what's blocked on what, and the bigger meta-question of user-creatable background agents.</p>
+  <p class="subtitle">A working roadmap for Company Brain — what's shipped, what's queued, what's blocked, and the bigger meta-question of user-creatable background agents.</p>
 
   <div class="meta-strip">
     <div><span class="label">Author</span><span class="value">Rahul</span></div>
-    <div><span class="label">Date</span><span class="value">2026-05-06</span></div>
-    <div><span class="label">Status</span><span class="value">L1 + L2 + L3 T1 shipped</span></div>
+    <div><span class="label">Date</span><span class="value">2026-05-07</span></div>
+    <div><span class="label">Status</span><span class="value">L1 + L2 + L3 (T1, T3, T4) shipped; T2 runtime-blocked</span></div>
     <div><span class="label">Companion to</span><span class="value">company-brain-strategy.html</span></div>
   </div>
 </header>
@@ -385,7 +385,7 @@ footer {
 <section id="today">
   <h2 class="section"><span class="num">01</span>Where we are today</h2>
 
-  <p class="lede">Three layers shipped. The architecture is validated end-to-end on a real project (joygram). Layer 3 just produced a useful triage assessment on a real Sentry error that pointed Rahul at <code>/generate-card-preview</code>. That's the proof point.</p>
+  <p class="lede">Six items shipped across three layers. The architecture has produced two real proof points on joygram: (1) <code>/triage-sentry</code> caught the UUID guard bug that shipped a same-day fix, and (2) <code>/triage-and-fix-sentry</code> ran end-to-end with the safety policy correctly identifying which issues warranted PRs vs proposal-only. The autonomous-polling daemon is the one piece blocked — see Section 03.</p>
 
   <div class="item-grid">
     <div class="item-card shipped">
@@ -401,37 +401,46 @@ footer {
     <div class="item-card shipped">
       <h4>Layer 3 Task 1 — Sentry triage agent</h4>
       <div class="row"><span class="tag shipped">shipped</span> Manual slash command, analyst flavor</div>
-      <p><code>/triage-sentry</code> pulls top-N unresolved Sentry issues, gathers details + recent commits + related facts, drafts a hypothesis with evidence + suggested action + confidence. Per-issue markdown to <code>.company-brain/agent-proposals/sentry/&lt;date&gt;/</code>. Read-only.</p>
+      <p><code>/triage-sentry</code> pulls top-N unresolved Sentry issues, gathers details + recent commits + related facts, drafts a hypothesis with evidence + suggested action + confidence. Per-issue markdown to <code>.company-brain/agent-proposals/sentry/&lt;date&gt;/</code>. Read-only. <strong>Caught the UUID guard bug on joygram on first dogfood.</strong></p>
+    </div>
+    <div class="item-card next">
+      <h4>Layer 3 Task 2 — Sentry watcher daemon (Stage 1)</h4>
+      <div class="row"><span class="tag next">engineering shipped, runtime blocked</span> launchd + email pipeline</div>
+      <p>Daemon-invoked watcher: same triage flow, fires every 15 min via launchd, emails summary via Resend. All bugs found and fixed (TCC, PATH, secrets quoting, budget cap). <strong>But:</strong> headless <code>claude -p</code> hangs at 0% CPU on this machine for unknown reasons — the daemon never completes a run. Not specific to our code; reproducible with the simplest possible <code>claude -p</code> invocation. Tracked as a constraint in Section 03.</p>
+    </div>
+    <div class="item-card shipped">
+      <h4>Layer 3 Task 3 — Agent lifecycle framework</h4>
+      <div class="row"><span class="tag shipped">shipped</span> /agent-list, /install, /uninstall, /pause, /resume, /status, /test</div>
+      <p>Seven slash commands for managing agent daemons via launchd. Typed agent definition schema (<code>.company-brain/agents/&lt;id&gt;.yaml</code>), plist generator, per-project install lifecycle, plugin's built-in catalog of pre-built agents (sentry-watcher ships in v1). The plumbing for user-creatable agents is in place — just needs <code>/agent-create</code> on top.</p>
+    </div>
+    <div class="item-card shipped">
+      <h4>Layer 3 Task 4 — Sentry auto-PR (Stage 2)</h4>
+      <div class="row"><span class="tag shipped">shipped</span> /triage-and-fix-sentry — git worktrees + gh CLI</div>
+      <p><code>/triage-and-fix-sentry</code> extends triage with auto-PR creation for High-confidence triages with concrete code-change suggestions. Uses git worktrees for isolation (never touches your working tree); supports multi-repo fixes with cross-referenced PRs; agent writes a regression test alongside the fix; runs the test suite before opening PR. Validated end-to-end on joygram — agent correctly skipped 3 issues that didn't warrant PRs (Medium confidence, non-code "mark resolved" actions).</p>
     </div>
   </div>
 
-  <p>What's not shipped: scheduled runs, more agents, more connectors, parallel-PR developer workflow, an interactive HTML dashboard, an OSS distribution. Those are the items below.</p>
+  <p>What's not shipped: more agents on other connectors (PostHog/GA4/Supabase), more connectors (Notion/Gmail/GCal/Drive), <code>/agent-create</code> conversational agent creation, interactive HTML dashboard, OSS distribution. Plus the runtime blocker on the watcher daemon. Those are the items below.</p>
 </section>
 
 <!-- ===== 02 Proactive agents ===== -->
 <section id="proactive">
   <h2 class="section"><span class="num">02</span>Proactive agents</h2>
 
-  <p>The strategic core. Layer 3 Task 1 was the proof; everything below is making that proof generalize.</p>
+  <p>The strategic core. Stage 1 (manual triage) and Stage 2 (auto-PR) are both shipped. The 24/7 autonomous loop is blocked behind the daemon runtime issue (Section 03). Generalization to other connectors is queued.</p>
 
   <div class="item-grid">
-    <div class="item-card next">
-      <h4>Sentry triage daemon</h4>
-      <div class="row"><span class="tag next">next</span> Layer 3 Task 2 &middot; depends on: nothing</div>
-      <p>Wrap the same triage agent prompt in a <code>launchd</code> job that runs every morning (and/or after deploys). Drops fresh assessments to disk before standup. Architecturally a thin wrapper around the existing slash command — the agent prompt doesn't change, only the trigger.</p>
-      <p class="why"><strong>Why first:</strong> validates the 24/7 pattern in its narrowest form on the agent we already trust. Establishes the "headless Claude invocation" plumbing every future daemon will need.</p>
-    </div>
     <div class="item-card later">
       <h4>More analyst agents — PostHog, GA4, Supabase</h4>
-      <div class="row"><span class="tag later">later</span> Layer 3 Tasks 3+ &middot; depends on: pattern proven</div>
-      <p>Same agent shape, different connector. <code>/triage-posthog</code> for conversion regressions ("signup_clicked dropped 40% week-over-week — likely cause:"), <code>/triage-ga4</code> for traffic anomalies, <code>/triage-supabase</code> for query latency spikes.</p>
-      <p class="why"><strong>Why second:</strong> proves the analyst-agent pattern generalizes. One agent on one connector is one data point; three is a pattern.</p>
+      <div class="row"><span class="tag later">later</span> Layer 3 Tasks 5+ &middot; depends on: triage-and-fix pattern proven</div>
+      <p>Same agent shape, different connector. <code>/triage-posthog</code> for conversion regressions ("signup_clicked dropped 40% week-over-week — likely cause:"), <code>/triage-ga4</code> for traffic anomalies, <code>/triage-supabase</code> for query latency spikes. Each one a clone of the Sentry triage flow with a different connector + different "Suggested action" repertoire.</p>
+      <p class="why"><strong>Why next:</strong> Stage 2 (auto-PR) just shipped on Sentry. Cloning to a second connector validates that the analyst-agent pattern generalizes across data shapes — error data (Sentry) is one shape; funnel-event data (PostHog) is meaningfully different. Three agents on three connectors = a pattern, not a coincidence.</p>
     </div>
     <div class="item-card design">
-      <h4>User-creatable background agents</h4>
-      <div class="row"><span class="tag design">needs design</span> the meta-system</div>
+      <h4>User-creatable background agents (the meta-system)</h4>
+      <div class="row"><span class="tag design">needs design</span> partial framework already shipped</div>
       <p>The big move: a system where any user can describe a background agent in natural language ("watch our Stripe MRR; ping me if it drops &gt;5% week-over-week") and the brain spins up a daemon for it. Same pattern as <code>/dashboard-edit</code> conversational config, but for agents.</p>
-      <p class="why"><strong>Why this matters:</strong> turns Company Brain from a fixed set of capabilities into a platform. Every project gets agents for the data <em>that project</em> cares about, not what we predicted. Section 08 below has the open design question.</p>
+      <p class="why"><strong>What's already there:</strong> Layer 3 Task 3 (lifecycle framework) shipped the agent definition schema, the catalog mechanism, and seven lifecycle slash commands. <strong>What's missing:</strong> <code>/agent-create</code> conversational creation flow + a generic runner script that reads any agent's YAML (today the wrapper is hardcoded to sentry-watcher.sh). And critically: the daemon runtime blocker has to be solved or worked around — see Section 03.</p>
     </div>
   </div>
 </section>
@@ -440,19 +449,24 @@ footer {
 <section id="infra">
   <h2 class="section"><span class="num">03</span>Agent infrastructure</h2>
 
-  <p>What agents need to do their jobs well — both observation (proposals to disk) and, eventually, action (code).</p>
+  <p>What agents need to do their jobs. Most of this shipped with Stage 2; the runtime blocker is the one open item.</p>
 
   <div class="item-grid">
-    <div class="item-card next">
-      <h4>Parallel PRs from agents</h4>
-      <div class="row"><span class="tag next">next</span> blocks: real Sentry agent action authority</div>
-      <p>For agents to take action (file PRs with proposed fixes, not just write markdown), multiple agent runs must be able to proceed in parallel without stepping on each other. Each agent needs its own working tree (git worktree), its own branch, and a clean PR-creation flow. Today the slash command is single-threaded; daemonized agents will collide if they all touch the same checkout.</p>
-      <p class="why"><strong>Why critical:</strong> without this, granting any agent <em>action</em> authority is unsafe. With it, the architecture extends from "agent drafts proposals" to "agent ships PRs you review like any other contributor."</p>
+    <div class="item-card shipped">
+      <h4>Git worktrees + parallel PR creation</h4>
+      <div class="row"><span class="tag shipped">shipped</span> via Layer 3 Task 4</div>
+      <p>Each auto-PR run gets its own <code>git worktree</code> at <code>~/.company-brain/worktrees/sentry/&lt;id&gt;-&lt;repo-slug&gt;/</code>, branched from the repo's default branch. Agent works there in isolation — never touches the user's working tree. Multi-repo fixes get one worktree per repo. After PR opens, worktree is force-removed; the branch persists on remote. This is the foundation that lets agents take code-action safely while the user keeps working in parallel.</p>
     </div>
-    <div class="item-card next">
+    <div class="item-card design">
+      <h4>Daemon runtime blocker — <code>claude -p</code> hangs</h4>
+      <div class="row"><span class="tag design">blocker</span> blocks: 24/7 autonomous polling</div>
+      <p>On this developer machine, <code>claude -p</code> in non-interactive mode hangs indefinitely with 0% CPU and zero output. Reproduces with the simplest possible prompt (<code>claude -p "reply hello"</code>). Tested with <code>--strict-mcp-config</code> (no MCPs), <code>--debug</code> (no output appears), and <code>&lt; /dev/null</code> (no change). Not specific to our code — Claude Code's headless startup is hanging before debug logging engages.</p>
+      <p class="why"><strong>Why this matters:</strong> the watcher daemon (L3 T2) is engineering-complete but never completes a run. User-creatable agents (Section 02) need autonomous polling to be valuable. Until this is unblocked, all agent invocation is via slash command in an interactive session. <strong>Possible paths:</strong> file an issue with Anthropic, isolate the offending Claude Code config (plugins / hooks / skills), or build a non-<code>claude -p</code> daemon that uses raw API calls (would require API key billing, separate from Pro/Max subscription).</p>
+    </div>
+    <div class="item-card later">
       <h4>Triage-sentry polish (Phase 1.5)</h4>
-      <div class="row"><span class="tag next">next</span> small follow-up after dogfood</div>
-      <p>Two issues flagged in code review, deferred until dogfood revealed which actually bite: (a) the repo-resolution heuristic (<code>frontend/...</code> → repo-with-prefix-frontend) breaks in monorepos and prefix-less polyrepos; (b) breadcrumbs live on individual events not the issue summary, and Claude may miss them. Patch based on what the actual joygram triage runs surfaced.</p>
+      <div class="row"><span class="tag later">later</span> small follow-up; hasn't bitten yet</div>
+      <p>Two issues flagged in original code review, deferred: (a) repo-resolution heuristic (<code>frontend/...</code> → repo-with-prefix-frontend) breaks in monorepos and prefix-less polyrepos; (b) breadcrumbs live on individual events not the issue summary, and Claude may miss them. Stage 2 dogfood didn't surface either as a real problem on joygram. Patch when they do.</p>
     </div>
   </div>
 </section>
@@ -470,10 +484,10 @@ footer {
       <p>The recipe pattern is proven across 5 services. Each new connector is mostly mechanical: per-machine MCP install, per-project manifest scope, digest line, optional dashboard query defaults. <strong>Notion</strong> is highest leverage for a solo founder (specs, plans, customer notes). <strong>Gmail / GCal</strong> close the calendar/customer-thread loop. <strong>Drive</strong> handles the long-form docs.</p>
       <p class="why"><strong>Why later, not now:</strong> connectors are a known commodity. We know we can ship them. Better to validate that the layers ON TOP of connectors (agents, parallel PRs) work first — otherwise we're just stacking infrastructure.</p>
     </div>
-    <div class="item-card later">
+    <div class="item-card shipped">
       <h4>README polish</h4>
-      <div class="row"><span class="tag later">later</span> small documentation gap</div>
-      <p>The dashboard slash commands (<code>/dashboard</code>, <code>/dashboard-edit</code>) shipped but were never added to the README's slash command table. One-line fix.</p>
+      <div class="row"><span class="tag shipped">shipped</span> via Stage 2 docs pass</div>
+      <p>Dashboard, lifecycle, and Stage 2 commands all documented in the README's commands tables. Status table tracks all shipped layers and open items.</p>
     </div>
   </div>
 </section>
@@ -514,28 +528,44 @@ footer {
 <section id="sequencing">
   <h2 class="section"><span class="num">07</span>Suggested sequencing</h2>
 
-  <p>What unlocks what. The honest dependency graph:</p>
+  <p>The honest dependency graph, updated for current state:</p>
 
   <ol class="seq-list">
     <li>
-      <strong>Sentry triage daemon (L3 Task 2)</strong>
-      <span>Smallest possible 24/7 step. Validates the daemon plumbing on the agent we already trust. No design work.</span>
+      <strong style="text-decoration: line-through; opacity: 0.6;">Sentry triage daemon (L3 Task 2)</strong>
+      <span>Engineering shipped, runtime blocked. See Section 03.</span>
     </li>
     <li>
-      <strong>Parallel PRs infrastructure</strong>
-      <span>Unblocks any future agent that wants to take code-action. Without this, agents are forever read-only and proposal-only.</span>
+      <strong style="text-decoration: line-through; opacity: 0.6;">Parallel PRs infrastructure (git worktrees)</strong>
+      <span>Shipped as part of L3 Task 4 (auto-PR).</span>
     </li>
     <li>
-      <strong>User-creatable agents framework</strong>
-      <span>The meta-system. Once a user can describe-and-spawn agents in natural language, the platform compounds. This is the strategic 10x — see Section 08.</span>
+      <strong style="text-decoration: line-through; opacity: 0.6;">Agent lifecycle framework (L3 Task 3)</strong>
+      <span>Shipped. /agent-list, /install, /uninstall, /pause, /resume, /status, /test all working.</span>
     </li>
     <li>
-      <strong>Triage-sentry polish + a second analyst agent (PostHog)</strong>
-      <span>Fix what the dogfood surfaced; clone the pattern to a different connector to validate generalization.</span>
+      <strong style="text-decoration: line-through; opacity: 0.6;">Sentry auto-PR (L3 Task 4 — Stage 2)</strong>
+      <span>Shipped. /triage-and-fix-sentry validated on joygram. Safety policy correctly identifies which issues warrant PRs.</span>
     </li>
     <li>
-      <strong>More connectors (Notion first)</strong>
-      <span>Expand surface once the agent pattern is solid.</span>
+      <strong>Pick one of these next:</strong>
+      <span>(a) Investigate the <code>claude -p</code> hang to unblock the daemon — opens the door to autonomous polling, agent-create, and 24/7 ops. (b) Clone the analyst-agent pattern to a second connector (PostHog regressions) — proves generalization. (c) Add Notion connector — expands brain surface for the most-asked-for source.</span>
+    </li>
+    <li>
+      <strong>Solve <code>claude -p</code> hang OR build a non-<code>claude -p</code> daemon</strong>
+      <span>Either path unblocks autonomous polling. Without this, all agent invocation is interactive-session-only.</span>
+    </li>
+    <li>
+      <strong><code>/agent-create</code> conversational creation</strong>
+      <span>The meta-system. User describes "watch X, alert when Y" in natural language; brain builds the agent definition + prompt. Compounds with the lifecycle framework.</span>
+    </li>
+    <li>
+      <strong>More analyst agents — PostHog, GA4, Supabase</strong>
+      <span>Clone the Sentry pattern to non-error data sources. Each is ~1 session.</span>
+    </li>
+    <li>
+      <strong>More connectors — Notion, Gmail, GCal, Drive</strong>
+      <span>Expand brain surface. Mechanical work; recipe pattern proven.</span>
     </li>
     <li>
       <strong>Cross-project dogfood (PoolShark or Curiso)</strong>
@@ -547,7 +577,7 @@ footer {
     </li>
   </ol>
 
-  <p>Items not on this list because they're <em>polish</em> or can ride along: README fix, interactive HTML dashboard. Those don't gate anything — slip them in whenever.</p>
+  <p>Items not on this list because they're <em>polish</em> or can ride along: interactive HTML dashboard. Doesn't gate anything — slip it in whenever.</p>
 </section>
 
 <!-- ===== 08 Big Q ===== -->
@@ -593,14 +623,14 @@ footer {
   <p>Connector down, MCP timeout, prompt drift. Should the agent silently skip that run, log the error, or notify? What's the dead-man's-switch — "this agent hasn't successfully run in 7 days, something is broken"?</p>
 
   <div class="callout recommend">
-    <span class="label">My take to discuss</span>
-    <p>The user-creatable agent system is genuinely the next step that makes Company Brain a <em>platform</em> rather than a <em>tool</em>. But the design isn't trivial — schedules, notifications, failure modes, schema. Worth a proper brainstorming session before any code. The Sentry daemon (Section 02) is a smaller dependency that proves the headless-Claude plumbing without committing to the full meta-system.</p>
+    <span class="label">Where this stands now (2026-05-07)</span>
+    <p><strong>Half of the meta-system already exists.</strong> Layer 3 Task 3 (lifecycle framework) shipped the agent definition schema, the catalog mechanism, and the install/uninstall/pause/resume/status/test/list slash commands. A user-created agent YAML would slot into the same <code>.company-brain/agents/&lt;id&gt;.yaml</code> directory and use the same <code>/agent-install</code> path. <strong>What's still needed:</strong> (1) a <code>/agent-create</code> conversational wizard that drafts agent YAMLs from natural-language descriptions, (2) a generic runner script that reads any agent's YAML (today the wrapper is hardcoded to sentry-watcher.sh), and (3) the <code>claude -p</code> hang resolved — without autonomous polling, user-created agents only run when the user types a slash command, which is much less interesting.</p>
   </div>
 </section>
 
 <footer>
   <span>Companion to <code>company-brain-strategy.html</code> &middot; <code>company-brain-design.html</code></span>
-  <span>2026-05-06</span>
+  <span>2026-05-07</span>
 </footer>
 
 </div>

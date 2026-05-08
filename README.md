@@ -1,0 +1,157 @@
+# Company Brain
+
+> A Claude Code plugin that gives any project a per-project memory layer plus proactive agents that watch your stack and propose fixes.
+
+Claude in any session inside a configured project knows your repos, connected services (Sentry, Supabase, PostHog, GitHub, GA4), and current state — without you re-explaining or screenshotting. Then it goes further: a Sentry triage agent that drafts hypotheses for unresolved errors, and an auto-PR agent that opens pull requests for high-confidence fixes (with regression tests) for you to review and merge.
+
+Built for solo founders and individual developers running multiple production projects who want Claude to actually know what's happening across their stack.
+
+---
+
+## What it looks like in practice
+
+When you open Claude Code in a configured project, the SessionStart digest looks like:
+
+```
+## Company Brain — joygram
+
+Project root: /Users/you/projects/joygram
+Repos (2): joygram-frontend, joygram-backend
+Connectors:
+- sentry: project=joygram-io-backend (use the @sentry MCP)
+- supabase: project_ref=fembbunbvyvrtywzdrbj (use the @supabase MCP)
+- posthog: project_id=12345 (use the @posthog MCP)
+- github: detected (use the @github MCP for live repo / issue / PR queries)
+- ga4: property_id=495780913 (use the @ga4-analytics MCP)
+
+### Today's numbers (cached, refreshed 2h ago)
+
+🔥 Sentry: 6 unresolved · top = TypeError on /generate-card-preview (37 events, 41m)
+🗄  Supabase: users 247 · messages 8,492 · subscriptions 23
+📊 PostHog (7d): signup_clicked 1,840 · message_sent 1,247 · share_link_copied 412
+🐙 GitHub: 0 PRs / 0 issues
+📈 GA4 (7d): 12,450 pageviews · 4,123 sessions
+
+Facts (3, 0 unconfirmed):
+- joygram.frontend.repo_remote = git@github.com:duggalr/joygram-frontend.git
+- joygram.backend.repo_remote = git@github.com:duggalr/joygram-backend.git
+- joygram.active_integrations = sentry, supabase, posthog, github, ga4
+```
+
+Now ask Claude *"what's the worst Sentry error right now and is there a fix?"* and it routes the call correctly with full context. Or run `/company-brain:triage-and-fix-sentry` and the agent investigates the top 3, opens a PR for the one it can confidently fix, and writes a regression test.
+
+---
+
+## What's in the box
+
+| Layer | What |
+|---|---|
+| **Connectors (Layer 1)** | 5 services wired via MCP: Sentry, Supabase, PostHog, GitHub, GA4. Auto-detect from `.env`, manual opt-in for the rest. |
+| **Dashboard (Layer 2)** | Per-project query config + cache; SessionStart digest renders cached metrics; `/dashboard` and `/dashboard-edit` for ad-hoc and conversational refresh. |
+| **Sentry triage agent** | `/triage-sentry` analyzes top unresolved issues, forms hypotheses with evidence, suggests actions, rates confidence. Read-only proposals. |
+| **Sentry auto-PR agent** | `/triage-and-fix-sentry` extends triage: for High-confidence fixes, opens a PR via `gh` CLI with the code change + a regression test. Multi-repo supported. |
+| **Agent lifecycle** | 7 slash commands (`/agent-list`, `/install`, `/uninstall`, `/pause`, `/resume`, `/status`, `/test`) for managing background agents via `launchd`. |
+
+See [`company-brain/README.md`](company-brain/README.md) for the full command reference and architecture details.
+
+---
+
+## Install
+
+### One-time, per machine
+
+```text
+/plugin marketplace add git@github.com:duggalr/claude-company-brain.git
+/plugin install company-brain@dev-plugins
+/reload-plugins
+```
+
+### Per-project setup
+
+In any project where you want the brain:
+
+```bash
+cd ~/projects/your-project
+claude
+```
+
+Then in the Claude Code session:
+
+```text
+/company-brain:setup
+```
+
+That walks you through repo detection, connector wiring (auto-detects what it can from your `.env`, asks about the rest), and final restart instructions. After setup, every session in that project auto-loads the digest.
+
+Full per-project setup details: [`company-brain/README.md#quickstart`](company-brain/README.md#quickstart).
+
+---
+
+## What's shipped vs. not
+
+**Shipped and used daily on real projects:**
+- All 5 connectors
+- Dashboard layer
+- Sentry triage agent (manual)
+- Sentry auto-PR agent (manual)
+- Agent lifecycle framework (install/uninstall/pause/resume/test for daemons)
+
+**Engineering complete but runtime-blocked:**
+- Sentry watcher daemon — works as a manual slash command; the autonomous launchd path is blocked because `claude -p` headless mode hangs in some environments. Tracked in the roadmap.
+
+**Roadmap (not yet shipped):**
+- More analyst agents (PostHog regressions, GA4 anomalies, Supabase latency)
+- More connectors (Notion, Gmail, GCal, Drive)
+- `/agent-create` conversational creation flow for user-defined agents
+- Interactive HTML dashboard
+- Cross-project / cross-stack validation
+
+See [`company-brain-roadmap.html`](company-brain-roadmap.html) for the detailed roadmap with sequencing.
+
+---
+
+## Architecture
+
+Three design documents:
+
+- **[`company-brain-design.html`](company-brain-design.html)** — v1 design: storage layout, manifest schema, sub-entity naming, contradiction-flagging primitives, free-text → structured-fact bridge.
+- **[`company-brain-strategy.html`](company-brain-strategy.html)** — strategic framing: why this matters, the four-layer architecture (connectors → dashboards → agents → KG), three sequencing paths.
+- **[`company-brain-roadmap.html`](company-brain-roadmap.html)** — current-state engineering roadmap with priorities and dependencies.
+
+Implementation plans live at [`plans/`](plans/) — each major piece has a write-up of the design + tasks + completion criteria.
+
+---
+
+## Requirements
+
+- macOS (primary target; Linux likely works for non-daemon features)
+- [Claude Code](https://docs.anthropic.com/claude-code) installed and authenticated
+- Node 18+ (for the plugin's TypeScript runtime via `npx tsx`)
+- `gh` CLI (only needed for the auto-PR agent — `brew install gh && gh auth login`)
+- A Resend account (only needed if you want email notifications from the watcher daemon — free tier is fine)
+
+The plugin ships its own dependencies; nothing global to install beyond the above.
+
+---
+
+## Status
+
+**Alpha — built for the author's own use, hardened by daily dogfooding on multiple projects.**
+
+The plugin is being actively used. The architecture has produced two real proof points: the Sentry triage agent caught a UUID validation bug and shipped a same-day fix; the auto-PR agent ran end-to-end with the safety policy correctly identifying which issues warranted PRs vs. proposal-only.
+
+If you want to try it: feel free to fork or install. Expect rough edges in less-tested code paths. File issues with reproduction steps and I'll read them.
+
+---
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Short version: TDD, follow existing patterns, don't add features outside the roadmap without discussion.
+
+---
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).
+
+Built by [Rahul Duggal](https://github.com/duggalr) for solo-founder use; shared as open source for anyone whose Claude sessions could benefit from project-aware context.
