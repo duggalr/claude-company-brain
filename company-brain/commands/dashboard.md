@@ -201,12 +201,14 @@ For each query in the config:
 **Otherwise:**
 
 1. Confirm the connector is wired by checking the manifest has the corresponding `connectors.<name>` block. If not, mark this query as `status: "skipped"` with `error: "connector <name> not wired"` — do not call the MCP.
-2. Otherwise, call the appropriate MCP using the query's `description` as your instruction. Different connectors have different MCP tool names:
-   - `sentry` → `@sentry` MCP
-   - `supabase` → `@supabase` MCP
-   - `posthog` → `@posthog` MCP
-   - `github` → `@github` MCP
-   - `ga4` → `@ga4-analytics` MCP
+2. Otherwise, call the appropriate MCP using the query's `description` as your instruction. **Read the MCP name from the manifest's `connectors.<id>.mcp_name` field for the connector** (defaults below if absent). Different connectors have different MCP tool names:
+   - `sentry` → `@<manifest.connectors.sentry.mcp_name ?? "sentry">` MCP (default: `@sentry`)
+   - `supabase` → `@<manifest.connectors.supabase.mcp_name ?? "supabase">` MCP (default: `@supabase`; per-project: `@supabase-<project-slug>`)
+   - `posthog` → `@<manifest.connectors.posthog.mcp_name ?? "posthog">` MCP (default: `@posthog`)
+   - `github` → `@<manifest.connectors.github.mcp_name ?? "github">` MCP (default: `@github`)
+   - `ga4` → `@<manifest.connectors.ga4.mcp_name ?? "ga4-analytics">` MCP (default: `@ga4-analytics`; per-project: `@ga4-<project-slug>`)
+   
+   For example, if the manifest has `connectors.supabase.mcp_name: supabase-joygram`, queries on the supabase connector go through `@supabase-joygram`, NOT `@supabase`.
 3. Where queries are independent (different connectors or non-overlapping concerns), run them in parallel — issue multiple tool calls in a single message.
 4. For each query, capture the result and build a `CachedQuery` object:
    - `id`: from the config.

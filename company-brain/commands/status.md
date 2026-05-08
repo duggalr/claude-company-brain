@@ -55,8 +55,13 @@ sqlite3 "$PWD/.company-brain/facts.sqlite" "SELECT COUNT(*) AS total, SUM(CASE W
 
 Parse:
 
-- **Manifest** — note the `project` slug, `repos[]`, and any `connectors:` block.
-- **`claude mcp list`** — note which named servers are registered: `sentry`, `supabase`, `posthog`, `github`, `ga4-analytics` are the names we care about.
+- **Manifest** — note the `project` slug, `repos[]`, and any `connectors:` block. For each configured connector, also note `connectors.<id>.mcp_name` if present (this is the per-project MCP name; falls back to a legacy default if absent — see Step 3 for defaults).
+- **`claude mcp list`** — note which named servers are registered. For each connector, the relevant name is `connectors.<id>.mcp_name` from the manifest, or the legacy default if no `mcp_name` is set:
+  - sentry → default `sentry`
+  - supabase → default `supabase` (per-project: `supabase-<project-slug>`)
+  - posthog → default `posthog`
+  - github → default `github`
+  - ga4 → default `ga4-analytics` (per-project: `ga4-<project-slug>`)
 - **Fact count** — total currently-valid facts and how many are unconfirmed.
 
 ---
@@ -94,19 +99,30 @@ Use this exact structure:
 
 ### How to determine each connector's status
 
-For each connector, evaluate based on the manifest + `claude mcp list`:
+For each connector, evaluate based on the manifest + `claude mcp list`. **For each connector below, the "expected MCP name" is `connectors.<id>.mcp_name` from the manifest, defaulting to the legacy name if not set.**
 
-- **sentry** — `✓ wired` if `connectors.sentry.project` is set AND `claude mcp list` shows `sentry`. `⚠ partial` if only one is true (note which side is missing). `○ not configured` if neither.
-- **supabase** — `✓ wired` if `connectors.supabase.project_ref` is set AND `claude mcp list` shows `supabase`. `⚠/○` analogous.
-- **posthog** — `✓ wired` if `connectors.posthog.auto_detected: true` (or `project_id` set) AND `claude mcp list` shows `posthog`. `⚠/○` analogous.
-- **github** — `✓ wired` if `connectors.github.auto_detected: true` AND `claude mcp list` shows `github`. `⚠/○` analogous.
-- **ga4** — `✓ wired` if `connectors.ga4.property_id` AND `connectors.ga4.service_account_path` are set AND `claude mcp list` shows `ga4-analytics`. `⚠/○` analogous.
+- **sentry** — `✓ wired` if `connectors.sentry.project` is set AND `claude mcp list` shows the MCP named in `connectors.sentry.mcp_name` (default `sentry`). `⚠ partial` if only one is true (note which side is missing). `○ not configured` if neither.
+- **supabase** — `✓ wired` if `connectors.supabase.project_ref` is set AND `claude mcp list` shows the MCP named in `connectors.supabase.mcp_name` (default `supabase`; per-project: `supabase-<project-slug>`). `⚠ partial` if only one is true. `○ not configured` if neither.
+  - **Migration signal**: if manifest has `mcp_name: supabase-<slug>` but `claude mcp list` only shows the legacy `supabase` (and not the per-project name), surface as `⚠ partial — legacy MCP, needs migration. Re-run /company-brain:connect supabase to migrate.`
+  - Conversely, if manifest does NOT have `mcp_name` but `claude mcp list` shows `supabase` (legacy install), surface as `⚠ partial — using legacy global MCP. Re-run /company-brain:connect supabase to migrate to per-project naming.`
+- **posthog** — `✓ wired` if `connectors.posthog.auto_detected: true` (or `project_id` set) AND `claude mcp list` shows the MCP named in `connectors.posthog.mcp_name` (default `posthog`). PostHog typically uses the default name (single global MCP, no per-project naming needed). `⚠/○` analogous.
+- **github** — `✓ wired` if `connectors.github.auto_detected: true` AND `claude mcp list` shows the MCP named in `connectors.github.mcp_name` (default `github`). GitHub MCP doesn't bake project at registration, so typically no migration is needed — the legacy `github` name is fine. `⚠/○` analogous.
+- **ga4** — `✓ wired` if `connectors.ga4.property_id` AND `connectors.ga4.service_account_path` are set AND `claude mcp list` shows the MCP named in `connectors.ga4.mcp_name` (default `ga4-analytics`; per-project: `ga4-<project-slug>`). `⚠/○` analogous.
+  - **Migration signal** (same pattern as Supabase): if manifest has `mcp_name: ga4-<slug>` but `claude mcp list` only shows the legacy `ga4-analytics`, surface as `⚠ partial — legacy MCP, needs migration to per-project naming. Re-run /company-brain:connect ga4 to migrate.`
+  - Conversely, if manifest does NOT have `mcp_name` but `claude mcp list` shows `ga4-analytics` (legacy install), surface as `⚠ partial — using legacy global MCP. Re-run /company-brain:connect ga4 to migrate to per-project naming.`
 
 For "Notes" column on each row:
-- ✓ wired: show the scoping value (e.g. `project=joygram-io-backend` for sentry, `project_ref=...` for supabase, blank or `project_id=...` for posthog).
-- ⚠ partial: be specific about what's missing. Examples:
+- ✓ wired: show the scoping value AND the MCP name in use when it's a per-project name. Examples:
+  - sentry: `project=joygram-io-backend`
+  - supabase: `project_ref=abc123 · mcp=@supabase-joygram` (or just `project_ref=abc123` when using the legacy global name)
+  - posthog: blank or `project_id=...` (default `@posthog`)
+  - github: list of repos (default `@github`)
+  - ga4: `property_id=12345 · mcp=@ga4-joygram` (or just `property_id=12345` for legacy `@ga4-analytics`)
+- ⚠ partial: be specific about what's missing or mismatched. Examples:
   - "manifest has project_ref but MCP not registered globally — run `/company-brain:setup` to register"
   - "MCP registered globally but no per-project scope — edit manifest or re-run setup"
+  - "manifest expects @supabase-joygram but only legacy @supabase is registered — re-run `/company-brain:connect supabase` to migrate"
+  - "legacy @supabase registered but manifest has no mcp_name — re-run `/company-brain:connect supabase` to migrate to per-project naming"
 - ○ not configured: brief reason. Examples:
   - "no signal in .env — run `/company-brain:setup` to opt in manually"
   - "needs Google Cloud setup first — see `docs/connectors/ga4.md` prerequisites"
