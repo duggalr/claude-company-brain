@@ -500,7 +500,7 @@ function readFacts(projectPath: string): FactRow[] {
       .prepare(
         `SELECT entity, attribute, value, confirmed FROM facts WHERE valid_to IS NULL ORDER BY entity, attribute`
       )
-      .all() as RawFactRow[];
+      .all() as unknown as RawFactRow[];
     return rows.map((r) => ({
       entity: r.entity,
       attribute: r.attribute,

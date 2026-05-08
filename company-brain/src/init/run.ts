@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
-import type { Database } from 'better-sqlite3';
+import type { Database } from '../storage/db.js';
 import { openDb } from '../storage/db.js';
 import { insertFact, getCurrentFact } from '../storage/facts.js';
 import { ConnectorRegistry } from '../connectors/registry.js';

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import type { Database } from 'better-sqlite3';
+import type { Database } from '../../src/storage/db.js';
 import { openDb } from '../../src/storage/db.js';
 import { insertFact, getCurrentFact, listFacts, updateFact, confirmFact } from '../../src/storage/facts.js';
 

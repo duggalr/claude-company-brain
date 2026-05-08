@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { openDb } from '../storage/db.js';
 import { readManifest, type Manifest } from '../init/manifest.js';
 import { readDashboardCache, formatRelativeAge, type DashboardCache } from '../dashboard/cache.js';
-import type { Database } from 'better-sqlite3';
+import type { Database } from '../storage/db.js';
 
 export interface FormatDigestInput {
   projectPath: string;
@@ -35,7 +35,7 @@ export function formatDigest(input: FormatDigestInput): string {
 
   const rows = db
     .prepare(`SELECT entity, attribute, value, confirmed FROM facts WHERE valid_to IS NULL ORDER BY entity, attribute`)
-    .all() as FactRowRaw[];
+    .all() as unknown as FactRowRaw[];
 
   const cache = readDashboardCache(input.projectPath);
 

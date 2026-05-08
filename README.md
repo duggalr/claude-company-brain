@@ -148,7 +148,7 @@ Implementation plans live at [`plans/`](plans/) — each major piece has a write
 
 - macOS (primary target; Linux likely works for non-daemon features)
 - [Claude Code](https://docs.anthropic.com/claude-code) installed and authenticated
-- Node 18+ (for the plugin's TypeScript runtime via `npx tsx`)
+- Node 22.5+ (uses Node's built-in `node:sqlite`; no native modules to compile)
 - `gh` CLI (only needed for the auto-PR agent — `brew install gh && gh auth login`)
 - A Resend account (only needed if you want email notifications from the watcher daemon — free tier is fine)
 

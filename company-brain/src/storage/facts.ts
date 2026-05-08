@@ -1,4 +1,5 @@
-import type { Database } from 'better-sqlite3';
+import type { Database } from './db.js';
+import { withTransaction } from './db.js';
 
 export type Confidence = 'EXTRACTED' | 'INFERRED' | 'AMBIGUOUS';
 
@@ -80,21 +81,21 @@ export function insertFact(db: Database, input: InsertFactInput): FactRow {
     now,
     input.evidence ?? null
   );
-  const row = db.prepare('SELECT * FROM facts WHERE id = ?').get(result.lastInsertRowid) as RawFactRow;
+  const row = db.prepare('SELECT * FROM facts WHERE id = ?').get(result.lastInsertRowid as number) as unknown as RawFactRow;
   return rowToFact(row);
 }
 
 export function getCurrentFact(db: Database, entity: string, attribute: string): FactRow | undefined {
   const row = db
     .prepare(`SELECT * FROM facts WHERE entity = ? AND attribute = ? AND valid_to IS NULL`)
-    .get(entity, attribute) as RawFactRow | undefined;
+    .get(entity, attribute) as unknown as RawFactRow | undefined;
   return row ? rowToFact(row) : undefined;
 }
 
 export function listFacts(db: Database, entity: string): FactRow[] {
   const rows = db
     .prepare(`SELECT * FROM facts WHERE entity = ? AND valid_to IS NULL ORDER BY attribute ASC`)
-    .all(entity) as RawFactRow[];
+    .all(entity) as unknown as RawFactRow[];
   return rows.map(rowToFact);
 }
 
@@ -109,7 +110,7 @@ export interface UpdateFactInput {
 
 export function updateFact(db: Database, input: UpdateFactInput): FactRow {
   const now = nowIso();
-  const txn = db.transaction(() => {
+  const newId = withTransaction(db, () => {
     const current = db
       .prepare(`SELECT id FROM facts WHERE entity = ? AND attribute = ? AND valid_to IS NULL`)
       .get(input.entity, input.attribute) as { id: number } | undefined;
@@ -130,8 +131,7 @@ export function updateFact(db: Database, input: UpdateFactInput): FactRow {
     return result.lastInsertRowid as number;
   });
 
-  const newId = txn();
-  const row = db.prepare('SELECT * FROM facts WHERE id = ?').get(newId) as RawFactRow;
+  const row = db.prepare('SELECT * FROM facts WHERE id = ?').get(newId) as unknown as RawFactRow;
   return rowToFact(row);
 }
 
@@ -143,6 +143,6 @@ export function confirmFact(db: Database, id: number): FactRow {
   if (result.changes === 0) {
     throw new Error(`fact ${id} not found`);
   }
-  const row = db.prepare('SELECT * FROM facts WHERE id = ?').get(id) as RawFactRow;
+  const row = db.prepare('SELECT * FROM facts WHERE id = ?').get(id) as unknown as RawFactRow;
   return rowToFact(row);
 }
