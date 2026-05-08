@@ -1,10 +1,32 @@
 # Company Brain
 
-> A Claude Code plugin that gives any project a per-project memory layer plus proactive agents that watch your stack and propose fixes.
+> Auto-load your project's context (repos, services, current state) into every Claude Code session, plus proactive agents that watch your stack and propose fixes.
 
-Claude in any session inside a configured project knows your repos, connected services (Sentry, Supabase, PostHog, GitHub, GA4), and current state — without you re-explaining or screenshotting. Then it goes further: a Sentry triage agent that drafts hypotheses for unresolved errors, and an auto-PR agent that opens pull requests for high-confidence fixes (with regression tests) for you to review and merge.
+---
 
-Built for solo founders and individual developers running multiple production projects who want Claude to actually know what's happening across their stack.
+## The problem
+
+You start a Claude Code session in your project. Claude has the codebase, but knows nothing about what's *actually happening* right now: the Sentry errors that came in overnight, the row counts in your Supabase tables, the conversion drop PostHog flagged this morning, the recent commits across your frontend + backend repos. None of that is loaded. To get useful work done, you either:
+
+- Re-explain your stack every session ("we use Supabase for auth, here's the schema, here's how we route requests…")
+- Screenshot dashboards into the chat when you want Claude to see what's going on
+- Ask Claude to call MCP tools while you explain what to look at and how to scope the call to *your* project, not someone else's
+
+Multiply this by every project you're running. If you're a solo founder bouncing between three production codebases, every Claude session starts cold three different times. The bottleneck on AI-assisted dev work isn't the model anymore — it's getting the right context to the model at the right time. The most useful version of an AI assistant is one that already knows; the friction of *making* it know is what eats the day.
+
+There's a deeper version of the problem too. Once Claude does have context, what could it do *proactively*? If a new Sentry error spikes overnight, you want an agent that investigates it, hypothesizes the cause, and — when it's confident — opens a PR with the fix and a regression test. Today that loop is manual. You see the error in Sentry, paste it into Claude, ask it to investigate, ask it to write a fix, write the PR yourself. Each step costs context-switching cost. The agent should be doing the legwork.
+
+## What this is
+
+A Claude Code plugin that addresses both halves of the problem:
+
+1. **Per-project context, auto-loaded at every session.** A SessionStart digest at the top of each Claude Code session shows the project's repos, configured services, current Sentry / Supabase / PostHog / GA4 numbers (cached + refreshed on demand), and your structured project facts. No re-explaining, no screenshotting.
+
+2. **Services wired as MCPs once per machine, scoped per project.** Claude has `@sentry`, `@supabase`, `@posthog`, `@github`, `@ga4-analytics` tools available in every session, and routes calls to the *right* project automatically based on the manifest. No per-session setup.
+
+3. **Proactive agents on top.** `/triage-sentry` analyzes top unresolved errors and writes hypothesis-evidence-action proposals. `/triage-and-fix-sentry` extends that: for high-confidence fixes, the agent opens a PR (using `gh` CLI) with the code change *and* a regression test, isolated in a `git worktree` so it doesn't touch your working tree. You review, you merge.
+
+Built for solo founders and individual developers running multiple production projects who use Claude Code daily and want it to actually know what's happening across their stack.
 
 ---
 
