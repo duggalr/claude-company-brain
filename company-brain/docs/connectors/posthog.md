@@ -61,6 +61,16 @@ Then `/exit` and restart. The digest will reflect the pinned scope.
 | `<project-root>/.company-brain/facts.sqlite` | per project | A row contributing `posthog` to `active_integrations`. |
 | PostHog token store | per-machine | Cached OAuth token after first `/mcp` Authenticate. |
 
+## Per-project naming — not required for PostHog
+
+Unlike Supabase and GA4, **PostHog does NOT need per-project named MCPs**. A single global `posthog` MCP works correctly across all your projects.
+
+Why: PostHog's MCP authenticates via OAuth at the *account* level. The token grants access to all your PostHog projects under that account. When the plugin queries `@posthog` from any project, the per-call routing (e.g., specifying which project's events to read) happens via the manifest's optional `project_id` field — not via the MCP registration.
+
+So all your projects share the single `posthog` MCP. Each project's manifest has `connectors.posthog.auto_detected: true` and optionally `project_id`, but no `mcp_name` field. (If `mcp_name` is somehow present, the plugin still respects it — but the default behavior is "use the global @posthog".)
+
+This is the same pattern Sentry and GitHub use — the MCP accepts per-call scoping rather than baking the project at registration time. Supabase and GA4 don't support this, which is why they need per-project MCP naming.
+
 ## Removing
 
 ```bash
