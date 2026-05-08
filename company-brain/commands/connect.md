@@ -50,6 +50,8 @@ Evaluate the target connector based on the manifest's `connectors.<name>` block 
 | **⚠ Partial** | one side is set but the other isn't | Run only the missing piece — skip the side that's already done. E.g. if manifest scope is set but MCP isn't registered, run the global registration only. If MCP is registered but no manifest scope, edit the manifest only. |
 | **○ Not configured** | neither side has anything | Run the full recipe from Step 3. |
 
+**Per-project MCP naming (Supabase, GA4):** these connectors use per-project named MCPs. The "MCP server registered" check should look for the name stored in `manifest.connectors.<id>.mcp_name` (defaults: `supabase` for legacy, `supabase-<project-slug>` after migration; `ga4-analytics` for legacy, `ga4-<project-slug>` after migration). If the manifest has `mcp_name` set but `claude mcp list` shows ONLY the legacy name, this is the migration case — surface ⚠ partial and recommend re-running the recipe to migrate. If the manifest does NOT have `mcp_name` and only legacy is registered, recommend re-running the recipe to migrate to per-project naming.
+
 ## Step 3 — Run the recipe
 
 Read the file at `${CLAUDE_PLUGIN_ROOT}/commands/setup.md` and find the section under "## Step 3 — Per-connector configuration" titled `### <connector>`. The exact headings to look for:

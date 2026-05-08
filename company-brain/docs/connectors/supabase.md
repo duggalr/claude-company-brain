@@ -77,6 +77,25 @@ claude mcp add --transport http --scope user \
 
 To **change the per-project scope** (different ref for this Company Brain): re-run `/company-brain:setup`. It'll detect the existing config and ask if you want to update.
 
+## Per-project naming
+
+The plugin registers Supabase MCPs with project-specific names (`supabase-<your-project-slug>`) so multiple projects on the same machine can each have their own Supabase scoping. The MCP name is stored in `manifest.yaml`:
+
+```yaml
+connectors:
+  supabase:
+    project_ref: vdpwuscueiujlkdwgewi
+    mcp_name: supabase-aiedu
+```
+
+When the plugin queries `@supabase` in this project, it actually invokes `@supabase-aiedu`. Other projects on the same machine have their own MCPs (`supabase-joygram`, `supabase-poolshark`, etc.). They don't collide.
+
+### Migrating from a legacy install
+
+If you set up the plugin before per-project naming shipped, you'll have a global `supabase` MCP that's tied to one specific project's `project_ref`. Re-run `/company-brain:connect supabase` (or `/company-brain:setup`) on each project that uses Supabase. The recipe will detect the legacy MCP, rename it to `supabase-<project-slug>` (preserving the PAT and project_ref), and write `mcp_name` to the manifest.
+
+For multiple projects, repeat per project — each gets its own per-project named MCP.
+
 ## Multi-project Supabase users
 
 Supabase's MCP requires the project ref to be baked into the URL — so each Supabase project = one MCP entry. If you work across multiple Supabase projects (joygram-prod, joygram-staging, sandbox), register them with distinct names:

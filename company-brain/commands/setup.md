@@ -96,7 +96,13 @@ If `connectors:` doesn't exist yet, add it. If you can't do this surgically with
 
 ### Supabase
 
-#### 3a. Register Supabase MCP globally (if not already registered)
+#### 3a. Compute the per-project MCP name
+
+Read `.company-brain/manifest.yaml` to get the project slug from the `project` field. The Supabase MCP for THIS project will be named `supabase-<project-slug>` (e.g., `supabase-joygram` for a project named `joygram`).
+
+This per-project naming lets multiple projects on the same machine each have their own Supabase MCP without collision. The manifest's `connectors.supabase.mcp_name` field records which name this project uses.
+
+#### 3b. Check current state
 
 Run:
 
@@ -104,18 +110,22 @@ Run:
 claude mcp list
 ```
 
-If the output shows `supabase` already registered (any status), tell the user: *"Supabase MCP already registered globally — skipping global step."* and move to 3b.
+Identify which of these is true:
 
-If `supabase` is not in the list:
+- **A. `supabase-<project-slug>` already registered** — already migrated/installed. Move to 3d to verify the manifest matches.
+- **B. Legacy `supabase` registered, per-project `supabase-<project-slug>` is NOT** — this is the migration case (the user previously installed before per-project naming shipped). Tell them: *"Found legacy global 'supabase' MCP without project naming. Migrating to 'supabase-<project-slug>' for cross-project safety. The PAT and project_ref are preserved; only the MCP name changes."* Then proceed to 3c with `MIGRATE` mode.
+- **C. Neither registered** — fresh install. Proceed to 3c with `FRESH` mode.
 
-**Step 3a.i — Project ref.** Read `.company-brain/manifest.yaml` to see if `connectors.supabase.project_ref` was auto-extracted from `.env` already.
+#### 3c. Register the MCP under the per-project name
+
+**Step 3c.i — Project ref.** Read `.company-brain/manifest.yaml` to see if `connectors.supabase.project_ref` was auto-extracted from `.env` already.
 
 - If yes, confirm with the user: *"I detected your Supabase project ref as `<ref>` from your `.env` files. Use that?"* (y/n)
 - If no, or if the user said no, ask: *"What's your Supabase project ref? (the subdomain of your project URL — e.g. for `https://abc123.supabase.co` the ref is `abc123`. Find it at supabase.com → your project → Settings → General → Reference ID.)"*
 
 Wait for the answer. The ref is lowercase alphanumeric/hyphen, no dots or slashes.
 
-**Step 3a.ii — Personal Access Token.** Tell the user (verbatim):
+**Step 3c.ii — Personal Access Token.** Tell the user (verbatim):
 
 *"Now generate a Supabase Personal Access Token. Steps:*
 > *1. Open https://supabase.com/dashboard/account/tokens (or supabase.com → Account → Access Tokens).*
@@ -127,30 +137,40 @@ Wait for the answer. The ref is lowercase alphanumeric/hyphen, no dots or slashe
 
 Wait for the user to paste the PAT. (It should look like `sbp_<long-base64-ish-string>`.)
 
-**Step 3a.iii — Register the MCP.** Run via Bash:
+**Step 3c.iii — Register or migrate.**
+
+If MIGRATE mode (legacy `supabase` exists):
 
 ```bash
-claude mcp add --transport http --scope user --header "Authorization: Bearer <PAT>" supabase "https://mcp.supabase.com/mcp?project_ref=<ref>&read_only=true"
+claude mcp remove supabase
+claude mcp add --transport http --scope user --header "Authorization: Bearer <PAT>" supabase-<project-slug> "https://mcp.supabase.com/mcp?project_ref=<ref>&read_only=true"
 ```
 
-Substitute the user's PAT and project ref. The user approves.
+If FRESH mode:
 
-Verify with `claude mcp list` and confirm `supabase` now appears.
+```bash
+claude mcp add --transport http --scope user --header "Authorization: Bearer <PAT>" supabase-<project-slug> "https://mcp.supabase.com/mcp?project_ref=<ref>&read_only=true"
+```
 
-#### 3b. Per-project scope in manifest
+Substitute the user's PAT, project ref, and the computed per-project slug. The user approves.
 
-Read `.company-brain/manifest.yaml`. Check whether `connectors.supabase.project_ref` is set.
+Verify with `claude mcp list` and confirm `supabase-<project-slug>` now appears.
 
-- If already set (matches what we just registered): skip.
-- If not, edit `.company-brain/manifest.yaml` to add or update `connectors.supabase.project_ref`. Preserve any existing keys including `auto_detected: true`. Result:
-  ```yaml
-  connectors:
-    supabase:
-      project_ref: <ref>
-      # auto_detected: true   ← preserve if present
-  ```
+#### 3d. Per-project scope in manifest
 
-**DO NOT write the PAT to the manifest.** It's already stored in `~/.claude.json` by `claude mcp add`. The manifest only stores the public ref.
+Read `.company-brain/manifest.yaml`. Update the `connectors.supabase` block to ensure both `project_ref` and `mcp_name` are set:
+
+```yaml
+connectors:
+  supabase:
+    project_ref: <ref>
+    mcp_name: supabase-<project-slug>
+    # auto_detected: true   ← preserve if present
+```
+
+Use the Write tool to rewrite the manifest with these updates. Preserve any existing keys including `auto_detected: true`.
+
+**DO NOT write the PAT to the manifest.** It's already stored in `~/.claude.json` by `claude mcp add`. The manifest only stores the public ref + the MCP name.
 
 ---
 
