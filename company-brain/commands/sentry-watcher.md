@@ -62,17 +62,20 @@ and stop.
 
 ## Step 4 — Compute diff
 
-For each Sentry issue from Step 3:
+For each Sentry issue from Step 3, evaluate triggers in this order and apply the FIRST one that matches (an issue triages at most once per run):
 
 - **NEW** — `id` is not in `state.issues`. Mark for triage.
-- **ESCALATING** — `id` IS in `state.issues` AND `current.event_count > state.issues[id].last_event_count * 2.0` AND (`state.issues[id].last_triaged_at === null` OR `now - state.issues[id].last_triaged_at > 1 hour`). Mark for triage. Note: `last_triaged_at === null` means the issue has been seen before but never triaged (e.g. it was rate-limit-capped on a prior run); treat that as the time-since-triage threshold being satisfied.
-- **SKIP** — issue exists, not escalating. Just update `last_seen_at` and `last_event_count` in state; don't triage.
+- **ESCALATING** — `id` IS in `state.issues` AND `current.event_count > state.issues[id].last_event_count * 2.0` AND (`state.issues[id].last_triaged_at === null` OR `now - state.issues[id].last_triaged_at > 1 hour`). Mark for triage. Captures sustained lifetime growth.
+- **BURST** — `id` IS in `state.issues` AND `current.event_count - state.issues[id].last_event_count >= 3` AND (`state.issues[id].last_triaged_at === null` OR `now - state.issues[id].last_triaged_at >= 30 minutes`). Mark for triage. Captures a tight burst on an already-known issue between runs (the watcher polls every ~15 min, so a delta ≥3 ≈ "≥3 events in the last ~15 min"). Cooldown is 30 min so that an active burst gets a fresh proposal in the next run rather than waiting an hour.
+- **SKIP** — none of the above. Just update `last_seen_at` and `last_event_count` in state; don't triage.
+
+Note for both ESCALATING and BURST: `last_triaged_at === null` means the issue has been seen before but never triaged (e.g. it was rate-limit-capped on a prior run); treat that as the time-since-triage threshold being satisfied.
 
 Cap the number of triages per run at **5** to prevent runaway during incidents (e.g., 20 new errors at once → triage 5, defer the rest to the next run).
 
 When more than 5 issues qualify for triage in a single run, prioritize:
 
-1. ESCALATING issues over NEW issues.
+1. ESCALATING > BURST > NEW (lifetime spikes outrank live bursts; live bursts outrank brand-new issues).
 2. Within each group, by current event count descending.
 
 The remaining qualifying issues go into `skipped` with `reason: "rate_limit_capped"`.
@@ -160,7 +163,7 @@ The shape (rendered multi-line below for readability ONLY — emit it on one lin
 }
 ```
 
-`trigger` is `"new"` or `"escalating"`. `reason` for skipped is `"no_change"` or `"rate_limit_capped"`.
+`trigger` is `"new"`, `"escalating"`, or `"burst"`. `reason` for skipped is `"no_change"` or `"rate_limit_capped"`.
 
 The single JSON line is the FINAL thing you emit. Do NOT print anything after it. The wrapper script extracts the last line of stdout that begins with `{` and ends with `}`, so any extra trailing text or a pretty-printed multi-line summary will break the parse.
 
