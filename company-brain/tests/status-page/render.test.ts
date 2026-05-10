@@ -66,6 +66,8 @@ function baseStatusData(overrides: Partial<StatusData> = {}): StatusData {
       generatedAt: '2026-05-10T12:00:00Z',
     },
     connectors: baseConnectors(),
+    funnel: null,
+    accounts: null,
     dashboard: null,
     agents: { installed: [], available: [], recentProposals: [] },
     prHistory: [],

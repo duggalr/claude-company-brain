@@ -3,6 +3,9 @@ import type {
   ConnectorStatus,
   DashboardStatus,
   DashboardQueryStatus,
+  FunnelStatus,
+  AccountsStatus,
+  AccountRow,
   InstalledAgentStatus,
   ProposalSummary,
   PRHistoryEntry,
@@ -329,6 +332,170 @@ details.dashboard-query-data pre {
 .query-error { color: var(--warn); border-color: #d6a896; background: var(--warn-bg); }
 .query-skipped { color: var(--ink-muted); background: var(--bg-card); }
 
+/* Funnel */
+.funnel-note {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  background: var(--info-bg);
+  border-left: 3px solid var(--border-strong);
+  border-radius: 0 6px 6px 0;
+  padding: 12px 16px;
+  margin: 0 0 24px;
+  max-width: var(--measure-wide);
+  line-height: 1.55;
+}
+.funnel {
+  max-width: var(--measure-wide);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 28px 24px 20px;
+  margin-bottom: 32px;
+}
+.funnel-step + .funnel-step { margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--border); }
+.funnel-row {
+  display: grid;
+  grid-template-columns: 180px 1fr 140px;
+  gap: 16px;
+  align-items: center;
+}
+.funnel-label {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.funnel-bar-track {
+  position: relative;
+  height: 36px;
+  background: var(--bg-sunken);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.funnel-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-soft) 100%);
+  border-radius: 3px 0 0 3px;
+  transition: width 0.4s cubic-bezier(.2,.7,.2,1);
+}
+.funnel-figures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.funnel-count {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1;
+}
+.funnel-percent {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+.funnel-meta {
+  margin-top: 6px;
+  margin-left: 196px;
+  display: flex;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+.funnel-meta .conv { color: var(--accent); }
+.funnel-meta .dropoff { color: var(--warn); }
+.funnel-source {
+  margin-top: 6px;
+  margin-left: 196px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+}
+@media (max-width: 720px) {
+  .funnel { padding: 20px 16px 14px; }
+  .funnel-row { grid-template-columns: 1fr; gap: 6px; }
+  .funnel-figures { flex-direction: row; align-items: baseline; gap: 10px; }
+  .funnel-meta, .funnel-source { margin-left: 0; }
+}
+
+/* Accounts */
+.accounts-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+  margin: 0 0 16px;
+}
+.accounts-table-wrap {
+  max-width: var(--measure-wide);
+  overflow-x: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 32px;
+}
+table.accounts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+table.accounts-table thead th {
+  text-align: left;
+  padding: 12px 14px;
+  font-weight: 500;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  background: var(--bg-sunken);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.accounts-table thead th.num, table.accounts-table tbody td.num { text-align: right; }
+table.accounts-table tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px dashed var(--border);
+  vertical-align: top;
+  color: var(--ink);
+}
+table.accounts-table tbody tr:last-child td { border-bottom: none; }
+table.accounts-table tbody tr.founder { background: rgba(231, 217, 178, 0.18); }
+table.accounts-table tbody tr.founder td { color: var(--ink-muted); }
+.account-email { font-family: var(--font-mono); font-size: 13px; word-break: break-all; }
+.account-name { color: var(--ink-muted); font-size: 11px; margin-top: 2px; }
+.account-when { white-space: nowrap; }
+.account-when .abs { color: var(--ink); }
+.account-when .rel { color: var(--ink-faint); font-size: 11px; display: block; margin-top: 2px; }
+.account-cards-total { font-family: var(--font-display); font-size: 18px; line-height: 1; color: var(--ink); }
+.account-cards-24h { color: var(--accent); font-size: 11px; display: block; margin-top: 4px; }
+.account-cards-zero { color: var(--ink-faint); }
+.account-tag-founder {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2px 6px;
+  margin-left: 6px;
+}
+@media (max-width: 720px) {
+  table.accounts-table { font-size: 12px; }
+  table.accounts-table thead th, table.accounts-table tbody td { padding: 10px 8px; }
+}
+
 /* Agents */
 .agent-list, .available-list, .proposal-list {
   list-style: none;
@@ -565,7 +732,7 @@ function connectorIcon(c: ConnectorStatus): { glyph: string; cls: string } {
   }
 }
 
-function renderConnectors(data: StatusData): string {
+function renderConnectors(data: StatusData, num: string): string {
   const rows = data.connectors
     .map((c) => {
       const { glyph, cls } = connectorIcon(c);
@@ -579,7 +746,7 @@ function renderConnectors(data: StatusData): string {
 
   return `
   <section id="connectors">
-    <h2 class="section"><span class="num">01</span>Connectors</h2>
+    <h2 class="section"><span class="num">${num}</span>Connectors</h2>
     <ul class="connector-list">
 ${rows}
     </ul>
@@ -613,7 +780,7 @@ function renderDashboardQuery(q: DashboardQueryStatus): string {
     </details>`;
 }
 
-function renderDashboard(data: StatusData): string {
+function renderDashboard(data: StatusData, num: string): string {
   const dash: DashboardStatus | null = data.dashboard;
   let body: string;
   if (!dash) {
@@ -628,8 +795,127 @@ ${queryHtml}`;
   }
   return `
   <section id="dashboard">
-    <h2 class="section"><span class="num">02</span>Dashboard</h2>
+    <h2 class="section"><span class="num">${num}</span>Dashboard</h2>
 ${body}
+  </section>`;
+}
+
+function renderFunnel(data: StatusData, num: string): string {
+  const f: FunnelStatus | null = data.funnel;
+  if (!f || f.steps.length === 0) return '';
+  const top = f.steps[0]?.count ?? 0;
+  const stepsHtml = f.steps
+    .map((step, i) => {
+      const widthPct = top > 0 ? Math.max(2, (step.count / top) * 100) : 2;
+      const overallPct = top > 0 ? (step.count / top) * 100 : 0;
+      const prev = i > 0 ? f.steps[i - 1].count : null;
+      const fromPrevPct = prev !== null && prev > 0 ? (step.count / prev) * 100 : null;
+      const dropOff = prev !== null ? prev - step.count : null;
+      const metaLine =
+        i > 0 && fromPrevPct !== null
+          ? `        <div class="funnel-meta">
+          <span class="conv">${fromPrevPct.toFixed(0)}% continued from ${esc(f.steps[i - 1].label)}</span>
+          ${dropOff !== null && dropOff > 0 ? `<span class="dropoff">−${dropOff} dropped off</span>` : ''}
+        </div>`
+          : '';
+      return `      <div class="funnel-step">
+        <div class="funnel-row">
+          <div class="funnel-label">${esc(step.label)}</div>
+          <div class="funnel-bar-track"><div class="funnel-bar" style="width:${widthPct.toFixed(1)}%"></div></div>
+          <div class="funnel-figures">
+            <span class="funnel-count">${step.count.toLocaleString()}</span>
+            <span class="funnel-percent">${overallPct.toFixed(0)}% of visitors</span>
+          </div>
+        </div>
+${metaLine}
+        <div class="funnel-source">${esc(step.source)}</div>
+      </div>`;
+    })
+    .join('\n');
+  const noteHtml = f.windowNote ? `    <p class="funnel-note">${esc(f.windowNote)}</p>` : '';
+  const refreshedHtml = f.refreshedAge
+    ? `    <p class="dashboard-meta">${esc(f.label)} · refreshed ${esc(f.refreshedAge)}</p>`
+    : `    <p class="dashboard-meta">${esc(f.label)}</p>`;
+  return `
+  <section id="funnel">
+    <h2 class="section"><span class="num">${num}</span>Funnel</h2>
+${refreshedHtml}
+${noteHtml}
+    <div class="funnel">
+${stepsHtml}
+    </div>
+  </section>`;
+}
+
+function formatWhen(iso: string | null): { abs: string; rel: string } {
+  if (!iso) return { abs: '—', rel: '' };
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return { abs: iso, rel: '' };
+  const month = d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+  const day = d.getUTCDate();
+  const year = d.getUTCFullYear();
+  const hours = String(d.getUTCHours()).padStart(2, '0');
+  const mins = String(d.getUTCMinutes()).padStart(2, '0');
+  return { abs: `${month} ${day}, ${year} · ${hours}:${mins} UTC`, rel: '' };
+}
+
+function renderAccountRow(a: AccountRow): string {
+  const created = formatWhen(a.createdAt);
+  const lastSeen = formatWhen(a.lastSignInAt);
+  const cards24hLine =
+    a.cards24h > 0 ? `<span class="account-cards-24h">+${a.cards24h} in 24h</span>` : '';
+  const totalCardsCell =
+    a.totalCards === 0
+      ? `<span class="account-cards-total account-cards-zero">0</span>`
+      : `<span class="account-cards-total">${a.totalCards.toLocaleString()}</span>${cards24hLine}`;
+  const founderTag = a.isFounder
+    ? ` <span class="account-tag-founder">founder</span>`
+    : '';
+  const displayName = a.displayName || '—';
+  return `        <tr class="${a.isFounder ? 'founder' : ''}">
+          <td>
+            <div class="account-email">${esc(a.email)}${founderTag}</div>
+            <div class="account-name">${esc(displayName)}</div>
+          </td>
+          <td class="account-when">
+            <span class="abs">${esc(created.abs)}</span>
+            <span class="rel">${esc(a.createdAge)}</span>
+          </td>
+          <td class="num">${totalCardsCell}</td>
+          <td class="account-when">
+            <span class="abs">${esc(lastSeen.abs)}</span>
+            <span class="rel">${esc(a.lastSignInAge ?? '')}</span>
+          </td>
+        </tr>`;
+}
+
+function renderAccounts(data: StatusData, num: string): string {
+  const a: AccountsStatus | null = data.accounts;
+  if (!a || a.accounts.length === 0) return '';
+  const meta = `${a.publicCount} public · ${a.founderCount} founder${a.founderCount === 1 ? '' : 's'} · sorted by created date (newest first)`;
+  const refreshedHtml = a.refreshedAge
+    ? `    <p class="accounts-meta">${esc(meta)} · refreshed ${esc(a.refreshedAge)}</p>`
+    : `    <p class="accounts-meta">${esc(meta)}</p>`;
+  const rows = a.accounts.map(renderAccountRow).join('\n');
+  return `
+  <section id="accounts">
+    <h2 class="section"><span class="num">${num}</span>Accounts</h2>
+${refreshedHtml}
+    <div class="accounts-table-wrap">
+      <table class="accounts-table">
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th>Created</th>
+            <th class="num">Cards</th>
+            <th>Last seen</th>
+          </tr>
+        </thead>
+        <tbody>
+${rows}
+        </tbody>
+      </table>
+    </div>
   </section>`;
 }
 
@@ -690,7 +976,7 @@ function renderProposal(p: ProposalSummary): string {
       </li>`;
 }
 
-function renderAgents(data: StatusData): string {
+function renderAgents(data: StatusData, num: string): string {
   const { installed, available, recentProposals } = data.agents;
 
   const installedBlock =
@@ -716,7 +1002,7 @@ ${recentProposals.map(renderProposal).join('\n')}
 
   return `
   <section id="agents">
-    <h2 class="section"><span class="num">03</span>Agents</h2>
+    <h2 class="section"><span class="num">${num}</span>Agents</h2>
     <h3>Installed</h3>
 ${installedBlock}
     <h3>Available</h3>
@@ -726,11 +1012,11 @@ ${proposalsBlock}
   </section>`;
 }
 
-function renderPRs(data: StatusData): string {
+function renderPRs(data: StatusData, num: string): string {
   if (data.prHistory.length === 0) {
     return `
   <section id="prs">
-    <h2 class="section"><span class="num">04</span>Sentry auto-PRs</h2>
+    <h2 class="section"><span class="num">${num}</span>Sentry auto-PRs</h2>
     <p class="empty-message">No auto-PRs opened yet.</p>
   </section>`;
   }
@@ -746,7 +1032,7 @@ function renderPRs(data: StatusData): string {
     .join('\n');
   return `
   <section id="prs">
-    <h2 class="section"><span class="num">04</span>Sentry auto-PRs</h2>
+    <h2 class="section"><span class="num">${num}</span>Sentry auto-PRs</h2>
     <table class="pr-table">
       <thead>
         <tr><th>Issue</th><th>PR</th><th>Status</th><th>Opened</th></tr>
@@ -758,11 +1044,11 @@ ${rows}
   </section>`;
 }
 
-function renderFacts(data: StatusData): string {
+function renderFacts(data: StatusData, num: string): string {
   if (data.facts.length === 0) {
     return `
   <section id="facts">
-    <h2 class="section"><span class="num">05</span>Project facts</h2>
+    <h2 class="section"><span class="num">${num}</span>Project facts</h2>
     <p class="empty-message">No facts recorded yet.</p>
   </section>`;
   }
@@ -804,7 +1090,7 @@ ${rows}
 
   return `
   <section id="facts">
-    <h2 class="section"><span class="num">05</span>Project facts</h2>
+    <h2 class="section"><span class="num">${num}</span>Project facts</h2>
 ${groupHtml}
   </section>`;
 }
@@ -836,11 +1122,19 @@ export function renderStatusHtml(data: StatusData): string {
 <body>
 <div class="shell">
 ${renderHeader(data)}
-${renderConnectors(data)}
-${renderDashboard(data)}
-${renderAgents(data)}
-${renderPRs(data)}
-${renderFacts(data)}
+${(() => {
+  const sections: string[] = [];
+  let n = 1;
+  const next = (): string => String(n++).padStart(2, '0');
+  sections.push(renderConnectors(data, next()));
+  if (data.funnel) sections.push(renderFunnel(data, next()));
+  if (data.accounts) sections.push(renderAccounts(data, next()));
+  sections.push(renderDashboard(data, next()));
+  sections.push(renderAgents(data, next()));
+  sections.push(renderPRs(data, next()));
+  sections.push(renderFacts(data, next()));
+  return sections.join('\n');
+})()}
 ${renderFooter(data)}
 </div>
 </body>

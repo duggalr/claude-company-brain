@@ -79,6 +79,44 @@ export interface FactRow {
   confirmed: boolean;
 }
 
+export interface FunnelStep {
+  id: string;
+  label: string;
+  count: number;
+  source: string;
+}
+
+export interface FunnelStatus {
+  label: string;
+  windowNote: string;
+  refreshedAt: string;
+  refreshedAge: string;
+  steps: FunnelStep[];
+}
+
+export interface AccountRow {
+  email: string;
+  displayName: string;
+  createdAt: string;
+  createdAge: string;
+  lastSignInAt: string | null;
+  lastSignInAge: string | null;
+  totalCards: number;
+  cards24h: number;
+  lastCardAt: string | null;
+  isFounder: boolean;
+}
+
+export interface AccountsStatus {
+  label: string;
+  refreshedAt: string;
+  refreshedAge: string;
+  founderEmails: string[];
+  accounts: AccountRow[];
+  publicCount: number;
+  founderCount: number;
+}
+
 export interface StatusData {
   project: {
     slug: string;
@@ -87,6 +125,8 @@ export interface StatusData {
     generatedAt: string;
   };
   connectors: ConnectorStatus[];
+  funnel: FunnelStatus | null;
+  accounts: AccountsStatus | null;
   dashboard: DashboardStatus | null;
   agents: {
     installed: InstalledAgentStatus[];
@@ -513,6 +553,127 @@ function readFacts(projectPath: string): FactRow[] {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Funnel                                                                     */
+/* -------------------------------------------------------------------------- */
+
+interface RawFunnelStep {
+  id?: unknown;
+  label?: unknown;
+  count?: unknown;
+  source?: unknown;
+}
+
+interface RawFunnelCache {
+  label?: unknown;
+  window_note?: unknown;
+  refreshed_at?: unknown;
+  steps?: unknown;
+}
+
+function readFunnel(projectPath: string, now: Date): FunnelStatus | null {
+  const path = join(projectPath, '.company-brain', 'funnel-cache.json');
+  if (!existsSync(path)) return null;
+  let parsed: RawFunnelCache;
+  try {
+    parsed = JSON.parse(readFileSync(path, 'utf8')) as RawFunnelCache;
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(parsed.steps)) return null;
+
+  const steps: FunnelStep[] = (parsed.steps as RawFunnelStep[]).map((s) => ({
+    id: typeof s.id === 'string' ? s.id : '',
+    label: typeof s.label === 'string' ? s.label : '',
+    count: typeof s.count === 'number' && Number.isFinite(s.count) ? s.count : 0,
+    source: typeof s.source === 'string' ? s.source : '',
+  }));
+
+  const refreshedAt = typeof parsed.refreshed_at === 'string' ? parsed.refreshed_at : '';
+  return {
+    label: typeof parsed.label === 'string' ? parsed.label : 'User funnel',
+    windowNote: typeof parsed.window_note === 'string' ? parsed.window_note : '',
+    refreshedAt,
+    refreshedAge: refreshedAt ? formatRelativeAge(refreshedAt, now) : '',
+    steps,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Accounts                                                                   */
+/* -------------------------------------------------------------------------- */
+
+interface RawAccount {
+  email?: unknown;
+  display_name?: unknown;
+  created_at?: unknown;
+  last_sign_in_at?: unknown;
+  total_cards?: unknown;
+  cards_24h?: unknown;
+  last_card_at?: unknown;
+}
+
+interface RawAccountsCache {
+  label?: unknown;
+  refreshed_at?: unknown;
+  founder_emails?: unknown;
+  accounts?: unknown;
+}
+
+function readAccounts(projectPath: string, now: Date): AccountsStatus | null {
+  const path = join(projectPath, '.company-brain', 'accounts-cache.json');
+  if (!existsSync(path)) return null;
+  let parsed: RawAccountsCache;
+  try {
+    parsed = JSON.parse(readFileSync(path, 'utf8')) as RawAccountsCache;
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(parsed.accounts)) return null;
+
+  const founderEmails = Array.isArray(parsed.founder_emails)
+    ? (parsed.founder_emails as unknown[]).filter((x): x is string => typeof x === 'string')
+    : [];
+  const founderSet = new Set(founderEmails.map((e) => e.toLowerCase()));
+
+  const accounts: AccountRow[] = (parsed.accounts as RawAccount[]).map((a) => {
+    const email = typeof a.email === 'string' ? a.email : '';
+    const createdAt = typeof a.created_at === 'string' ? a.created_at : '';
+    const lastSignInAt = typeof a.last_sign_in_at === 'string' ? a.last_sign_in_at : null;
+    return {
+      email,
+      displayName: typeof a.display_name === 'string' ? a.display_name : '',
+      createdAt,
+      createdAge: createdAt ? formatRelativeAge(createdAt, now) : '',
+      lastSignInAt,
+      lastSignInAge: lastSignInAt ? formatRelativeAge(lastSignInAt, now) : null,
+      totalCards: typeof a.total_cards === 'number' ? a.total_cards : 0,
+      cards24h: typeof a.cards_24h === 'number' ? a.cards_24h : 0,
+      lastCardAt: typeof a.last_card_at === 'string' ? a.last_card_at : null,
+      isFounder: founderSet.has(email.toLowerCase()),
+    };
+  });
+
+  // Sort by createdAt DESC (newest first); empty createdAt sorts last.
+  accounts.sort((a, b) => {
+    if (!a.createdAt && !b.createdAt) return 0;
+    if (!a.createdAt) return 1;
+    if (!b.createdAt) return -1;
+    return a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0;
+  });
+
+  const refreshedAt = typeof parsed.refreshed_at === 'string' ? parsed.refreshed_at : '';
+  return {
+    label: typeof parsed.label === 'string' ? parsed.label : 'Authenticated accounts',
+    refreshedAt,
+    refreshedAge: refreshedAt ? formatRelativeAge(refreshedAt, now) : '',
+    founderEmails,
+    accounts,
+    publicCount: accounts.filter((a) => !a.isFounder).length,
+    founderCount: accounts.filter((a) => a.isFounder).length,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
 /* Repo info                                                                  */
 /* -------------------------------------------------------------------------- */
 
@@ -544,6 +705,9 @@ export async function aggregateStatus(input: AggregateInput): Promise<StatusData
   const config = readDashboardConfig(input.projectPath);
   const dashboard = buildDashboardStatus(cache, config, now);
 
+  const funnel = readFunnel(input.projectPath, now);
+  const accounts = readAccounts(input.projectPath, now);
+
   const launchctlOutput = launchctlList();
   const installed = buildInstalledAgents(input.projectPath, projectSlug, launchctlOutput, now);
   const available = buildAvailableAgents(input.pluginPath, installed);
@@ -560,6 +724,8 @@ export async function aggregateStatus(input: AggregateInput): Promise<StatusData
       generatedAt: now.toISOString(),
     },
     connectors,
+    funnel,
+    accounts,
     dashboard,
     agents: { installed, available, recentProposals },
     prHistory,
