@@ -99,8 +99,9 @@ ONE LAST STEP — because we registered a new global MCP:
                                   PAT/JSON-based ones (supabase, github, ga4)
                                   are ready immediately on session start.
 
-User-scope MCPs added via `claude mcp add` are only loaded at session boot,
-so a fresh `claude` process is required. /reload-plugins is not enough.
+MCPs registered via `claude mcp add` (at any scope — user or local) are only
+loaded at session boot, so a fresh `claude` process is required.
+/reload-plugins is not enough.
 ═══════════════════════════════════════════════════════════════════════
 ```
 
