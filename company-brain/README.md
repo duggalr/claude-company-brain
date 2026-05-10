@@ -68,6 +68,22 @@ Typical flow for a new project: `/company-brain:setup` → answer prompts → do
 
 Typical flow when adding one connector to an existing brain: `/company-brain:status` to see what's missing, then `/company-brain:connect <name>` to wire it.
 
+### Scope policy for connectors
+
+The plugin places each connector's MCP at the Claude Code scope that matches its actual binding:
+
+| Connector | What's hardcoded in the MCP | Scope | Visible from |
+|---|---|---|---|
+| **Supabase** | `project_ref` in URL + PAT in header | `local` | only the project that owns it |
+| **GA4** | `GA4_PROPERTY_ID` in env + service-account JSON path | `local` | only the project that owns it |
+| **GitHub** | PAT only (URL is generic) | `user` | every Claude Code session |
+| **Sentry** | Org slug in URL | `user` | every Claude Code session |
+| **PostHog** | OAuth covers all account projects | `user` | every Claude Code session |
+
+**Why:** project-bound MCPs (Supabase, GA4) cannot answer questions about projects they aren't pointed at, so registering them globally just clutters every session. Local scope writes them to `~/.claude.json` keyed by the project's absolute path — they only load when you `cd` into that project. Account-bound MCPs (GitHub, Sentry, PostHog) work everywhere with one auth, so they stay user-scope.
+
+Both scopes store entries in `~/.claude.json` (machine-private, never committed). Both require a `claude` session restart to load — `claude mcp add` writes to the config but Claude Code only reads it at session boot.
+
 ### Proactive agents
 
 | Command | Purpose | Modifies state? |
