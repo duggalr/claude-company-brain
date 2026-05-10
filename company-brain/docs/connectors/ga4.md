@@ -135,7 +135,7 @@ When it gets to GA4, it'll:
 2. Auto-detect (or ask for) your `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS` path.
 3. Run:
    ```bash
-   claude mcp add ga4-analytics --scope user --transport stdio \
+   claude mcp add ga4-analytics --scope local --transport stdio \
      --env GOOGLE_APPLICATION_CREDENTIALS="/path/to/key.json" \
      --env GA4_PROPERTY_ID="123456789" \
      -- ~/.venvs/ga4-mcp/bin/ga4-mcp-server
@@ -180,11 +180,11 @@ For multiple projects, repeat per project — each gets its own per-project name
 If you analyze multiple GA4 properties (e.g. joygram-prod + joygram-staging), each needs its own MCP entry with a distinct name:
 
 ```bash
-claude mcp add ga4-prod --scope user --transport stdio \
+claude mcp add ga4-prod --scope local --transport stdio \
   --env GOOGLE_APPLICATION_CREDENTIALS="/path" --env GA4_PROPERTY_ID=PROD_ID \
   -- python3 -m google_analytics_mcp
 
-claude mcp add ga4-staging --scope user --transport stdio \
+claude mcp add ga4-staging --scope local --transport stdio \
   --env GOOGLE_APPLICATION_CREDENTIALS="/path" --env GA4_PROPERTY_ID=STAGING_ID \
   -- python3 -m google_analytics_mcp
 ```
@@ -195,7 +195,7 @@ The plugin's setup command assumes a single MCP named `ga4-analytics` for v1.
 
 | File | Scope | What |
 |---|---|---|
-| `~/.claude.json` | per-machine, all projects | GA4 MCP entry — stdio transport, env vars include `GOOGLE_APPLICATION_CREDENTIALS` (path) and `GA4_PROPERTY_ID`. |
+| `~/.claude.json` | per-machine, this project | GA4 MCP entry under `projects.<your-path>.mcpServers` (local scope) — stdio transport, env vars include `GOOGLE_APPLICATION_CREDENTIALS` (path) and `GA4_PROPERTY_ID`. |
 | `<project-root>/.company-brain/manifest.yaml` | per project | `connectors.ga4.{property_id, service_account_path, auto_detected?}`. **No JSON contents — only the path.** |
 | `<project-root>/.company-brain/facts.sqlite` | per project | A row contributing `ga4` to `active_integrations` once both fields are set. |
 | The service account JSON | wherever you saved it | Sensitive — treat like an SSH private key. Outside any repo. |
