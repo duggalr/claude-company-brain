@@ -112,7 +112,7 @@ Full per-project setup details: [`company-brain/README.md#quickstart`](company-b
 ## What's shipped vs. not
 
 **Shipped and used daily on real projects:**
-- All 5 connectors
+- All 5 connectors, with per-project scope isolation: project-bound MCPs (Supabase, GA4) register at `--scope local` so they only load in their project's sessions; account-bound MCPs (GitHub, Sentry, PostHog) stay user-scope. See [`company-brain/README.md#scope-policy-for-connectors`](company-brain/README.md#scope-policy-for-connectors).
 - Dashboard layer
 - Sentry triage agent (manual)
 - Sentry auto-PR agent (manual)

@@ -428,6 +428,11 @@ footer {
       <div class="row"><span class="tag shipped">shipped</span> Supabase / GA4 scoped per project; legacy migration in setup recipes</div>
       <p>Connectors that scope at registration time (Supabase, GA4) now register with project-specific names like <code>supabase-joygram</code>, <code>ga4-aiedu</code>, etc. Each project's manifest stores the MCP name in <code>connectors.&lt;id&gt;.mcp_name</code>. SessionStart digest, dashboard slash command, and status command all read this field with legacy fallback. Setup recipes detect existing legacy installs and migrate them in-place (rename MCP, update manifest). Surfaced when onboarding a second project that shares a connector type with an existing project — the bug went from "blocking" to "transparent migration on next /connect."</p>
     </div>
+    <div class="item-card shipped">
+      <h4>Layer 1.6 — Per-project MCP scope (local)</h4>
+      <div class="row"><span class="tag shipped">shipped</span> Project-bound MCPs register at <code>--scope local</code>, account-bound stay <code>--scope user</code></div>
+      <p>Per-project naming (Layer 1.5) prevented collisions but every project still saw every other project's MCPs because all registrations were user-scope. Layer 1.6 closes the loop: Supabase and GA4 (project-bound — URL/env hardcodes the target project) now register at <code>--scope local</code>, which keys the MCP entry under <code>projects.&lt;path&gt;.mcpServers</code> in <code>~/.claude.json</code> so it only loads when Claude Code is started in that directory. GitHub, Sentry, and PostHog (account-bound — one auth covers all projects) remain user-scope. Plugin commands (<code>setup.md</code>, <code>connect.md</code>) and connector docs (<code>supabase.md</code>, <code>ga4.md</code>) updated; <code>company-brain/README.md</code> now documents the scope split. Validated end-to-end by re-onboarding two projects (joygram + ai_educational_video_generation) and confirming each session only sees its own data MCPs.</p>
+    </div>
   </div>
 
   <p>What's not shipped: more agents on other connectors (PostHog/GA4/Supabase), more connectors (Notion/Gmail/GCal/Drive), <code>/agent-create</code> conversational agent creation, interactive HTML dashboard, OSS distribution. Plus the runtime blocker on the watcher daemon. Those are the items below.</p>
