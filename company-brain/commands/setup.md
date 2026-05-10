@@ -406,8 +406,9 @@ ONE LAST STEP — only if you added a new MCP just now (e.g. Sentry):
                                   press Enter, choose Authenticate, complete OAuth
                                   in your browser.
 
-User-scope MCPs added via `claude mcp add` are only loaded at session boot,
-so a fresh `claude` process is required. /reload-plugins is not enough.
+MCPs registered via `claude mcp add` (at any scope — user or local) are only
+loaded at session boot, so a fresh `claude` process is required.
+/reload-plugins is not enough.
 
 After step 3 (one-time), you can ask Claude:
   • "What are the latest unresolved Sentry issues for this project?"
