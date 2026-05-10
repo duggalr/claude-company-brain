@@ -334,7 +334,7 @@ If MIGRATE mode (legacy `ga4-analytics` exists):
 
 ```bash
 claude mcp remove ga4-analytics
-claude mcp add ga4-<project-slug> --scope user --transport stdio \
+claude mcp add ga4-<project-slug> --scope local --transport stdio \
   --env GOOGLE_APPLICATION_CREDENTIALS="<service-account-absolute-path>" \
   --env GA4_PROPERTY_ID="<property-id>" \
   -- /Users/<USERNAME>/.venvs/ga4-mcp/bin/ga4-mcp-server
@@ -343,7 +343,7 @@ claude mcp add ga4-<project-slug> --scope user --transport stdio \
 If FRESH mode:
 
 ```bash
-claude mcp add ga4-<project-slug> --scope user --transport stdio \
+claude mcp add ga4-<project-slug> --scope local --transport stdio \
   --env GOOGLE_APPLICATION_CREDENTIALS="<service-account-absolute-path>" \
   --env GA4_PROPERTY_ID="<property-id>" \
   -- /Users/<USERNAME>/.venvs/ga4-mcp/bin/ga4-mcp-server
