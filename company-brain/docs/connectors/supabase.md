@@ -15,14 +15,14 @@ When it gets to Supabase, it'll:
 1. Run `claude mcp list` to check if Supabase is already registered globally. If not:
    - Auto-detect (or ask for) your **Supabase project ref** — the subdomain of your project URL. For `https://abc123.supabase.co` the ref is `abc123`. Find it at supabase.com → Settings → General → Reference ID.
    - Ask for a **Supabase Personal Access Token** (PAT). Generate one at https://supabase.com/dashboard/account/tokens. Treat it like a password — it's stored locally in `~/.claude.json`, never in the manifest or repo.
-   - Run `claude mcp add --transport http --scope user --header "Authorization: Bearer <pat>" supabase "https://mcp.supabase.com/mcp?project_ref=<ref>&read_only=true"`.
+   - Run `claude mcp add --transport http --scope local --header "Authorization: Bearer <pat>" supabase "https://mcp.supabase.com/mcp?project_ref=<ref>&read_only=true"`.
 2. Read your project's `.company-brain/manifest.yaml`. If Supabase's project ref isn't set, edit the manifest to add `connectors.supabase.project_ref: <ref>`.
 3. Re-run init so the `active_integrations` fact gets emitted.
-4. Tell you to `/exit`, restart Claude Code (so the new user-scope MCP is loaded).
+4. Tell you to `/exit`, restart Claude Code (so the new local-scope MCP is loaded).
 
 ## Final manual step (one-time, after setup)
 
-Same as Sentry — user-scope MCPs added via `claude mcp add` are only loaded at session boot, not at `/reload-plugins`. So:
+Same as Sentry — local-scope MCPs added via `claude mcp add` are only loaded at session boot, not at `/reload-plugins`. So:
 
 1. `/exit` your current Claude Code session.
 2. Start a fresh one: `claude`.
@@ -49,7 +49,7 @@ If you actually need write access from Claude (e.g. seeding data, running migrat
 
 ```bash
 claude mcp remove supabase
-claude mcp add --transport http --scope user \
+claude mcp add --transport http --scope local \
   --header "Authorization: Bearer <pat>" \
   supabase "https://mcp.supabase.com/mcp?project_ref=<ref>"
 ```
@@ -60,7 +60,7 @@ Note the URL no longer has `&read_only=true`. Use cautiously — Claude can now 
 
 | File | Scope | Written by | What |
 |---|---|---|---|
-| `~/.claude.json` | per-machine, all projects | `claude mcp add` CLI | The Supabase MCP entry under user-scope `mcpServers`, including the PAT header. |
+| `~/.claude.json` | per-machine, this project | `claude mcp add` CLI | The Supabase MCP entry under `projects.<your-path>.mcpServers` (local scope), including the PAT header. |
 | `<project-root>/.company-brain/manifest.yaml` | per project | `/company-brain:setup` (Edit tool) | `connectors.supabase.project_ref: <ref>` — the public ref, no token. |
 | `<project-root>/.company-brain/facts.sqlite` | per project | `init` script | A row: `entity=<project>`, `attribute=active_integrations`, `value=...,supabase,...` |
 
@@ -70,7 +70,7 @@ To **change the project ref or PAT** (e.g. fix a typo, rotate token): there's no
 
 ```bash
 claude mcp remove supabase
-claude mcp add --transport http --scope user \
+claude mcp add --transport http --scope local \
   --header "Authorization: Bearer <new-pat>" \
   supabase "https://mcp.supabase.com/mcp?project_ref=<correct-ref>&read_only=true"
 ```
@@ -101,11 +101,11 @@ For multiple projects, repeat per project — each gets its own per-project name
 Supabase's MCP requires the project ref to be baked into the URL — so each Supabase project = one MCP entry. If you work across multiple Supabase projects (joygram-prod, joygram-staging, sandbox), register them with distinct names:
 
 ```bash
-claude mcp add --transport http --scope user \
+claude mcp add --transport http --scope local \
   --header "Authorization: Bearer <pat>" \
   supabase-prod "https://mcp.supabase.com/mcp?project_ref=PROD_REF&read_only=true"
 
-claude mcp add --transport http --scope user \
+claude mcp add --transport http --scope local \
   --header "Authorization: Bearer <pat>" \
   supabase-staging "https://mcp.supabase.com/mcp?project_ref=STAGING_REF&read_only=true"
 ```
