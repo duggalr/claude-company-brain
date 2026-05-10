@@ -143,13 +143,13 @@ If MIGRATE mode (legacy `supabase` exists):
 
 ```bash
 claude mcp remove supabase
-claude mcp add --transport http --scope user --header "Authorization: Bearer <PAT>" supabase-<project-slug> "https://mcp.supabase.com/mcp?project_ref=<ref>&read_only=true"
+claude mcp add --transport http --scope local --header "Authorization: Bearer <PAT>" supabase-<project-slug> "https://mcp.supabase.com/mcp?project_ref=<ref>&read_only=true"
 ```
 
 If FRESH mode:
 
 ```bash
-claude mcp add --transport http --scope user --header "Authorization: Bearer <PAT>" supabase-<project-slug> "https://mcp.supabase.com/mcp?project_ref=<ref>&read_only=true"
+claude mcp add --transport http --scope local --header "Authorization: Bearer <PAT>" supabase-<project-slug> "https://mcp.supabase.com/mcp?project_ref=<ref>&read_only=true"
 ```
 
 Substitute the user's PAT, project ref, and the computed per-project slug. The user approves.
