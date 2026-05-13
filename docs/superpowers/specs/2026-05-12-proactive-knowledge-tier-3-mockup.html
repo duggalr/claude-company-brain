@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tuesday morning, two ways — proactive brain mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:           oklch(97.5% 0.006 82);
+  --bg-deep:      oklch(95.5% 0.008 82);
+  --surface:      oklch(99.2% 0.004 82);
+  --ink:          oklch(20% 0.012 82);
+  --ink-soft:     oklch(38% 0.011 82);
+  --ink-muted:    oklch(55% 0.009 82);
+  --ink-faint:    oklch(68% 0.007 82);
+  --rule:         oklch(86% 0.009 82);
+  --rule-strong:  oklch(74% 0.013 82);
+  --accent:       oklch(54% 0.138 33);
+  --accent-soft:  oklch(86% 0.045 33);
+  --accent-bg:    oklch(96% 0.018 33);
+
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body:    'Spectral', Georgia, serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+
+  --s-2xs: 4px;
+  --s-xs:  8px;
+  --s-sm:  12px;
+  --s-md:  16px;
+  --s-lg:  24px;
+  --s-xl:  32px;
+  --s-2xl: 48px;
+  --s-3xl: 64px;
+  --s-4xl: 96px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  font-feature-settings: "ss01", "lnum", "kern";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(var(--s-2xl), 6vw, var(--s-4xl)) clamp(var(--s-md), 4vw, var(--s-xl));
+}
+
+/* —————— Header —————— */
+.masthead {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-md);
+  margin-bottom: clamp(var(--s-2xl), 5vw, var(--s-4xl));
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: var(--s-2xl);
+}
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.eyebrow .dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  vertical-align: 2px;
+  margin: 0 var(--s-xs);
+  border-radius: 50%;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 7vw, 5.5rem);
+  font-weight: 500;
+  font-variation-settings: "opsz" 96;
+  line-height: 0.92;
+  letter-spacing: -0.028em;
+  margin: var(--s-lg) 0 0;
+  color: var(--ink);
+  max-width: 13ch;
+}
+.title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.lede {
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 60ch;
+  margin: var(--s-xl) 0 0;
+}
+.lede strong {
+  color: var(--ink);
+  font-weight: 500;
+  font-style: italic;
+}
+
+/* —————— Section header —————— */
+.section-rule {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--s-md);
+  align-items: baseline;
+  margin: clamp(var(--s-2xl), 5vw, var(--s-4xl)) 0 var(--s-xl);
+}
+.section-rule::after {
+  content: "";
+  height: 1px;
+  background: var(--rule);
+  transform: translateY(-0.3em);
+}
+.section-rule .lhs {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.section-rule .rhs {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+}
+
+/* —————— Scenarios —————— */
+.scenarios {
+  display: grid;
+  gap: var(--s-2xl);
+  grid-template-columns: 1fr;
+  margin-bottom: clamp(var(--s-2xl), 5vw, var(--s-4xl));
+}
+@media (min-width: 980px) {
+  .scenarios { grid-template-columns: 1fr 1fr; gap: var(--s-xl); }
+}
+
+.scenario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-md);
+}
+.scenario-header {
+  padding-bottom: var(--s-md);
+  margin-bottom: 0;
+}
+.scenario-header .marker {
+  display: flex;
+  align-items: center;
+  gap: var(--s-xs);
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: var(--s-xs);
+}
+.scenario-header .marker .pip {
+  width: 6px;
+  height: 6px;
+  background: var(--ink-muted);
+  border-radius: 50%;
+  display: inline-block;
+}
+.scenario--future .scenario-header .marker .pip {
+  background: var(--accent);
+}
+.scenario--future .scenario-header .marker {
+  color: var(--accent);
+}
+.scenario-header h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  font-weight: 500;
+  font-variation-settings: "opsz" 32;
+  line-height: 1.1;
+  letter-spacing: -0.018em;
+  margin: 0;
+  color: var(--ink);
+  max-width: 18ch;
+}
+.scenario-header .caption {
+  margin: var(--s-xs) 0 0;
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  max-width: 38ch;
+}
+
+/* —————— Terminal pane —————— */
+.terminal {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: var(--s-lg);
+  font-family: var(--font-mono);
+  font-size: 0.78125rem;
+  line-height: 1.65;
+  color: var(--ink);
+  overflow-x: auto;
+  white-space: pre;
+  position: relative;
+}
+.terminal::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 4px;
+  height: 4px;
+  background: var(--ink-faint);
+  border-radius: 50%;
+  box-shadow: -8px 0 0 var(--ink-faint), -16px 0 0 var(--ink-faint);
+}
+.scenario--future .terminal::before {
+  box-shadow: -8px 0 0 var(--ink-faint), -16px 0 0 var(--accent);
+}
+.terminal .h    { font-weight: 600; color: var(--ink); }
+.terminal .lbl  { color: var(--ink-soft); }
+.terminal .dim  { color: var(--ink-faint); }
+.terminal .em   { color: var(--ink); font-weight: 500; }
+.terminal .rule { color: var(--rule-strong); }
+.terminal .mark { color: var(--accent); }
+.terminal .sect {
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.terminal .ok   { color: var(--ink-soft); font-style: italic; }
+
+/* —————— Marginalia —————— */
+.notes {
+  display: grid;
+  gap: var(--s-md);
+  padding-top: var(--s-sm);
+}
+.note {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  display: grid;
+  grid-template-columns: 12ch 1fr;
+  gap: var(--s-md);
+  align-items: baseline;
+}
+@media (max-width: 540px) {
+  .note { grid-template-columns: 1fr; gap: var(--s-2xs); }
+}
+.note .k {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  align-self: start;
+  padding-top: 3px;
+}
+.scenario--future .note .k {
+  color: var(--accent);
+}
+.note p {
+  margin: 0;
+  max-width: 42ch;
+}
+.note em {
+  font-style: italic;
+  color: var(--ink);
+}
+
+/* —————— Implications —————— */
+.implications {
+  display: grid;
+  gap: 1px;
+  grid-template-columns: 1fr;
+  background: var(--rule);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+@media (min-width: 720px) {
+  .implications { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1100px) {
+  .implications { grid-template-columns: repeat(4, 1fr); }
+}
+.implication {
+  background: var(--bg);
+  padding: var(--s-lg) var(--s-md) var(--s-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-sm);
+  min-height: 280px;
+}
+.implication .ix {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-xs);
+}
+.implication .ix .n {
+  color: var(--accent);
+  font-weight: 600;
+}
+.implication h4 {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  font-variation-settings: "opsz" 18;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  margin: var(--s-xs) 0 0;
+  color: var(--ink);
+  max-width: 22ch;
+}
+.implication p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 38ch;
+}
+.implication .enables {
+  margin-top: auto;
+  padding-top: var(--s-md);
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+  max-width: 38ch;
+}
+.implication .enables::before {
+  content: "Enables  ";
+  font-style: normal;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-right: var(--s-xs);
+}
+.implication code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--bg-deep);
+  padding: 1px 5px;
+  color: var(--ink);
+}
+
+/* —————— Closing —————— */
+.closing {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-md);
+  max-width: 64ch;
+  margin: clamp(var(--s-2xl), 5vw, var(--s-3xl)) 0 0;
+}
+.closing p {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.closing em {
+  color: var(--ink);
+  font-style: italic;
+}
+.closing .stamp {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+  margin-top: var(--s-lg);
+}
+
+.footer {
+  margin-top: clamp(var(--s-2xl), 5vw, var(--s-4xl));
+  padding-top: var(--s-lg);
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-md);
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="masthead">
+    <p class="eyebrow">Design&nbsp;note <span class="dot"></span> 12&nbsp;May&nbsp;2026 <span class="dot"></span> Proactive&nbsp;knowledge — discovery</p>
+    <h1 class="title">Tuesday <em>morning,</em><br>two&nbsp;ways.</h1>
+    <p class="lede">
+      Same project, same Tuesday, same data sitting in the same connectors. Two different SessionStart digests.
+      The difference isn't speed — it's <strong>what the system notices on your behalf</strong>, and what that
+      implies about the data the brain has to be holding underneath.
+    </p>
+  </header>
+
+  <section>
+    <div class="section-rule">
+      <span class="lhs">§ 01 &nbsp; The two digests, side by side</span>
+      <span class="rhs">SessionStart · joygram</span>
+    </div>
+
+    <div class="scenarios">
+
+      <article class="scenario scenario--current">
+        <header class="scenario-header">
+          <div class="marker"><span class="pip"></span><span>Scenario&nbsp;A &nbsp;·&nbsp; today</span></div>
+          <h3>The digest you actually see when you open the project right now.</h3>
+          <p class="caption">Three useful numbers, no story. Live data, no memory of yesterday.</p>
+        </header>
+
+<pre class="terminal"><span class="h">## Company Brain — joygram</span>
+
+Project root: /Users/rahul/projects/joygram
+Repos (3):    joygram-app, joygram-api, joygram-mobile
+
+<span class="lbl">Connectors:</span>
+  - sentry      project=joygram          (use the @sentry MCP)
+  - posthog     project_id=12345         (use the @posthog MCP)
+  - github      detected                 (use the @github MCP)
+  - supabase    project_ref=joygram-prod (use the @supabase MCP)
+
+<span class="lbl">Today's numbers (cached, refreshed 4h ago):</span>
+  - new signups (24h):       17
+  - weekly active:        2,341
+  - open Sentry:             23
+
+<span class="dim">Facts: none yet.</span></pre>
+
+        <div class="notes">
+          <div class="note">
+            <span class="k">What you see</span>
+            <p>Three numbers. "17 signups." Is that good, bad, normal for a Tuesday? You'd have to ask.</p>
+          </div>
+          <div class="note">
+            <span class="k">What you'd do</span>
+            <p>Ask three follow-up questions live, mentally join the answers, and maybe — if you happen to look — notice one of yesterday's new Sentry errors started forty minutes after a PR shipped.</p>
+          </div>
+          <div class="note">
+            <span class="k">The hidden cost</span>
+            <p>The connection lives in your head if you make it at all. The brain has the data — it just isn't <em>doing anything with it</em>.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="scenario scenario--future">
+        <header class="scenario-header">
+          <div class="marker"><span class="pip"></span><span>Scenario&nbsp;B &nbsp;·&nbsp; tier&nbsp;3</span></div>
+          <h3>The same digest, after a proactive brain has been watching.</h3>
+          <p class="caption">Same data sources. The orange marks are what the brain noticed without being asked.</p>
+        </header>
+
+<pre class="terminal"><span class="h">## Company Brain — joygram</span>
+
+Project root: /Users/rahul/projects/joygram
+Repos (3):    joygram-app, joygram-api, joygram-mobile
+
+<span class="lbl">Connectors (auto-indexed):</span>
+  - sentry      last sync   12 min ago
+  - posthog     last sync    1 h ago
+  - github      last sync   12 min ago
+  - supabase    last sync    6 h ago
+
+<span class="lbl">Today's numbers:</span>
+  - new signups (24h):       17    <span class="mark">▾ 38% vs 90d avg (27)</span>
+  - weekly active:        2,341    <span class="ok">within normal range</span>
+  - open Sentry:             23    <span class="mark">▴ 4 new this week (avg 1.2)</span>
+
+<span class="rule">────────────────────────────────────────────</span>
+<span class="sect">ANOMALIES &amp; PATTERNS</span>
+<span class="rule">────────────────────────────────────────────</span>
+
+  <span class="mark">▸</span> <span class="em">Signup drop correlates with new Sentry error</span>
+      PostHog:  signups 17 (typical 24–30 weekday range)
+      Sentry:   new issue "TypeError: cart is undefined"
+                first seen Tue 10:14, 412 events, 89 users
+      GitHub:   PR #234 (checkout refactor) merged Tue 10:08
+      <span class="mark">→</span> Possible regression in #234. Worth a closer look.
+
+  <span class="mark">▸</span> <span class="em">Long-unresolved high-impact issue</span>
+      Sentry #4892 — "payment timeout on Stripe webhook"
+      unresolved 62 days, 3,247 events, 127 users
+      <span class="mark">→</span> Past typical resolve-time threshold (7 days).
+
+  <span class="mark">▸</span> <span class="em">Manifest / reality drift</span>
+      Manifest claims:  supabase project_ref = "joygram-prod"
+      Supabase API:     metadata returns      "joygram-staging"
+      <span class="mark">→</span> Queries here have been hitting staging data.
+
+<span class="rule">────────────────────────────────────────────</span>
+<span class="sect">RECENTLY SHIPPED (last 7d, GitHub)</span>
+<span class="rule">────────────────────────────────────────────</span>
+
+  - PR #234   Checkout flow refactor                Tue
+  - PR #231   Stripe webhook retry logic            Mon
+  - PR #229   Sentry → Slack alert routing          Sun
+
+<span class="dim">Facts: 47 total · 9 pending — /review-facts to triage</span></pre>
+
+        <div class="notes">
+          <div class="note">
+            <span class="k">Synthesis</span>
+            <p>One bullet joins PostHog × Sentry × GitHub on a shared time window. Live MCP queries can't do this — the model would have to make three calls and align the windows in its own prompt every time.</p>
+          </div>
+          <div class="note">
+            <span class="k">Baseline</span>
+            <p>"62 days unresolved" requires having <em>kept seeing it</em>. Live Sentry tells you something is currently open; only indexed history tells you how long it's been bothering you.</p>
+          </div>
+          <div class="note">
+            <span class="k">Contradiction</span>
+            <p>The manifest is your <em>recorded</em> truth. The Supabase API is the <em>observed</em> truth. Comparing them only works if both are stored uniformly — which means deciding, up front, what each one's job is.</p>
+          </div>
+          <div class="note">
+            <span class="k">Roadmap feed</span>
+            <p>The status page used to be edited by hand. With GitHub continuously indexed, "what shipped this week" becomes a query, not a chore.</p>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="section-rule">
+      <span class="lhs">§ 02 &nbsp; What this implies for the data we have to index</span>
+      <span class="rhs">four categories · the substrate</span>
+    </div>
+
+    <div class="implications">
+
+      <article class="implication">
+        <div class="ix"><span class="n">01</span> · time series</div>
+        <h4>Periodic snapshots of every metric we'd want a baseline for</h4>
+        <p>Daily signups, weekly actives, error volume, open-issue count. Each value supersedes its predecessor via the existing <code>valid_from / valid_to</code> mechanism — trend for free, no new schema.</p>
+        <div class="enables">"Is 17 low for a Tuesday?" · "Is the new-issue rate climbing?" · "What's normal?"</div>
+      </article>
+
+      <article class="implication">
+        <div class="ix"><span class="n">02</span> · events</div>
+        <h4>Discrete occurrences across sources, anchored to a shared clock</h4>
+        <p>New-issue first-seen-at, PR merged-at, signup-event-time. The temporal anchor is what makes cross-source joins possible. Without it, three connectors holding three numbers can't tell a story together.</p>
+        <div class="enables">"This happened around that." · "Did anything ship just before this broke?"</div>
+      </article>
+
+      <article class="implication">
+        <div class="ix"><span class="n">03</span> · recorded truths</div>
+        <h4>What the project <em>thinks</em> is true about itself</h4>
+        <p>Manifest claims, conventions, prior decisions, named entities. These are the baseline against which observed reality gets checked. They're what the brain compares the world to when it looks for drift.</p>
+        <div class="enables">"Does the manifest match what the API actually returns?" · "Are we still doing what we decided in May?"</div>
+      </article>
+
+      <article class="implication">
+        <div class="ix"><span class="n">04</span> · activity streams</div>
+        <h4>Per-connector "what happened recently" feeds, summarised at index time</h4>
+        <p>Not every event survives forever. Keep the summary ("PR #234 merged Tue, touched <code>checkout.ts</code>"), discard the raw payload. Cheap to store, cheap to scan, sufficient for proactive surfacing.</p>
+        <div class="enables">"What changed recently?" · auto-populating the status page · the event-driven sentry-fixer down the road.</div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="closing">
+    <p>
+      The orange marks on the right side aren't a feature added on top of indexing — they're the
+      <em>entire reason indexing exists</em>. If the brain didn't enable synthesis, anomaly detection,
+      contradiction surfacing, and the roadmap feed, indexing would indeed be overkill. The four
+      categories above are exactly what each capability draws on, and each is independently cheap
+      to store. The hard part isn't the storage; it's deciding, up front, what each source's job is
+      in the index — what it's the canonical record of, what it gets compared against, what it
+      gets aggregated into.
+    </p>
+    <p>
+      That's the design question this mockup is meant to make answerable. Read the orange marks, then
+      look at the four boxes below. Each mark you'd want to keep tells you which boxes need to exist.
+    </p>
+    <p class="stamp">— companion to 2026-05-12-proactive-knowledge-design.md</p>
+  </section>
+
+  <footer class="footer">
+    <span>doc · 2026-05-12 · tier-3-mockup</span>
+    <span>branch · docs/proactive-knowledge-design</span>
+  </footer>
+
+</main>
+</body>
+</html>

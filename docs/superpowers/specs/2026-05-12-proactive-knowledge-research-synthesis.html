@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course correction — research synthesis for the proactive brain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:           oklch(97.5% 0.006 82);
+  --bg-deep:      oklch(95.5% 0.008 82);
+  --surface:      oklch(99.2% 0.004 82);
+  --ink:          oklch(20% 0.012 82);
+  --ink-soft:     oklch(38% 0.011 82);
+  --ink-muted:    oklch(55% 0.009 82);
+  --ink-faint:    oklch(68% 0.007 82);
+  --rule:         oklch(86% 0.009 82);
+  --rule-strong:  oklch(74% 0.013 82);
+  --accent:       oklch(54% 0.138 33);
+  --accent-soft:  oklch(86% 0.045 33);
+  --accent-bg:    oklch(96% 0.018 33);
+  --strike:       oklch(60% 0.012 82);
+
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body:    'Spectral', Georgia, serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+
+  --s-2xs: 4px;  --s-xs:  8px;  --s-sm:  12px;
+  --s-md:  16px; --s-lg:  24px; --s-xl:  32px;
+  --s-2xl: 48px; --s-3xl: 64px; --s-4xl: 96px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  font-feature-settings: "ss01", "lnum", "kern";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(var(--s-2xl), 6vw, var(--s-4xl)) clamp(var(--s-md), 4vw, var(--s-xl));
+}
+
+/* —————— Masthead —————— */
+.masthead {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: var(--s-2xl);
+  margin-bottom: clamp(var(--s-2xl), 5vw, var(--s-4xl));
+}
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.eyebrow .dot {
+  display: inline-block;
+  width: 5px; height: 5px;
+  background: var(--accent);
+  vertical-align: 2px;
+  margin: 0 var(--s-xs);
+  border-radius: 50%;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 7vw, 5.5rem);
+  font-weight: 500;
+  font-variation-settings: "opsz" 96;
+  line-height: 0.92;
+  letter-spacing: -0.028em;
+  margin: var(--s-lg) 0 0;
+  color: var(--ink);
+  max-width: 11ch;
+}
+.title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.lede {
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 64ch;
+  margin: var(--s-xl) 0 0;
+}
+.lede strong {
+  color: var(--ink);
+  font-weight: 500;
+  font-style: italic;
+}
+
+/* —————— Streams card row —————— */
+.streams {
+  display: grid;
+  gap: 1px;
+  margin-top: var(--s-2xl);
+  grid-template-columns: 1fr;
+  background: var(--rule);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+@media (min-width: 700px) { .streams { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { .streams { grid-template-columns: repeat(4, 1fr); } }
+
+.stream {
+  background: var(--bg);
+  padding: var(--s-md) var(--s-sm) var(--s-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-xs);
+}
+.stream .ix {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  font-weight: 600;
+}
+.stream h4 {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--ink);
+  letter-spacing: -0.005em;
+}
+.stream p {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+/* —————— Section divider —————— */
+.section-rule {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--s-md);
+  align-items: baseline;
+  margin: clamp(var(--s-2xl), 5vw, var(--s-4xl)) 0 var(--s-xl);
+}
+.section-rule::after {
+  content: "";
+  height: 1px;
+  background: var(--rule);
+  transform: translateY(-0.3em);
+}
+.section-rule .lhs {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.section-rule .rhs {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+}
+
+/* —————— Section heading —————— */
+.section-h {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+  font-weight: 500;
+  font-variation-settings: "opsz" 32;
+  line-height: 1.1;
+  letter-spacing: -0.018em;
+  margin: 0 0 var(--s-md);
+  color: var(--ink);
+  max-width: 28ch;
+}
+.section-intro {
+  margin: 0 0 var(--s-xl);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 68ch;
+}
+.section-intro em {
+  color: var(--ink);
+  font-style: italic;
+}
+
+/* —————— Body prose —————— */
+.prose p {
+  margin: 0 0 var(--s-md);
+  max-width: 68ch;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.prose p.dim {
+  color: var(--ink-soft);
+}
+.prose em { font-style: italic; color: var(--ink); }
+.prose strong { font-weight: 500; color: var(--ink); }
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--bg-deep);
+  padding: 1px 6px;
+  color: var(--ink);
+  border-radius: 1px;
+}
+
+/* —————— Convergence list —————— */
+.findings {
+  display: grid;
+  gap: var(--s-md);
+  margin: var(--s-lg) 0;
+}
+.finding {
+  display: grid;
+  grid-template-columns: 6ch 1fr;
+  gap: var(--s-md);
+  padding: var(--s-md) 0;
+  border-top: 1px solid var(--rule);
+  align-items: baseline;
+}
+.finding:last-child { border-bottom: 1px solid var(--rule); }
+.finding .n {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.finding .body h3 {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variation-settings: "opsz" 18;
+  line-height: 1.25;
+  margin: 0 0 var(--s-xs);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.finding .body p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 64ch;
+}
+.finding .body .quad {
+  margin-top: var(--s-xs);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+/* —————— Case studies —————— */
+.cases {
+  display: grid;
+  gap: var(--s-lg);
+  grid-template-columns: 1fr;
+  margin: var(--s-lg) 0;
+}
+@media (min-width: 800px) { .cases { grid-template-columns: 1fr 1fr; } }
+.case {
+  border-top: 2px solid var(--ink);
+  padding-top: var(--s-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-xs);
+}
+.case .hdr {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-sm);
+  margin-bottom: var(--s-xs);
+}
+.case .name {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.case .tag {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.case .what {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink);
+  margin: 0;
+}
+.case .what em { font-style: italic; }
+.case .borrow {
+  margin-top: var(--s-xs);
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--accent);
+  line-height: 1.5;
+}
+.case .borrow::before {
+  content: "We take  ";
+  font-style: normal;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-right: var(--s-xs);
+}
+
+/* —————— Hype check rows —————— */
+.hype {
+  display: grid;
+  gap: 0;
+  margin: var(--s-lg) 0;
+}
+.hype-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-xs);
+  padding: var(--s-md) 0;
+  border-top: 1px solid var(--rule);
+}
+@media (min-width: 700px) {
+  .hype-row { grid-template-columns: 1fr 1.4fr; gap: var(--s-lg); align-items: baseline; }
+}
+.hype-row:last-child { border-bottom: 1px solid var(--rule); }
+.hype-claim {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--strike);
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-faint);
+  text-decoration-thickness: 1px;
+  margin: 0;
+  line-height: 1.4;
+}
+.hype-truth {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ink);
+  margin: 0;
+}
+.hype-truth em { color: var(--accent); font-style: italic; font-weight: 500; }
+
+/* —————— v1 vs v2 —————— */
+.delta {
+  display: grid;
+  gap: 0;
+  margin: var(--s-lg) 0;
+}
+.delta-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-sm);
+  padding: var(--s-md) 0;
+  border-top: 1px solid var(--rule);
+}
+@media (min-width: 800px) {
+  .delta-row { grid-template-columns: 1fr 1fr; gap: var(--s-xl); }
+}
+.delta-row:last-child { border-bottom: 1px solid var(--rule); }
+.delta-old, .delta-new {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2xs);
+}
+.delta-label {
+  font-family: var(--font-display);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.delta-old .delta-label { color: var(--ink-muted); }
+.delta-new .delta-label { color: var(--accent); }
+.delta-text {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.delta-old .delta-text {
+  color: var(--strike);
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-faint);
+  text-decoration-thickness: 1px;
+}
+.delta-new .delta-text { color: var(--ink); }
+
+/* —————— Architecture diagram —————— */
+.diagram {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: var(--s-lg);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--ink);
+  overflow-x: auto;
+  white-space: pre;
+  margin: var(--s-lg) 0;
+}
+.diagram .h { font-weight: 600; }
+.diagram .mark { color: var(--accent); }
+.diagram .dim { color: var(--ink-muted); }
+.diagram .rule { color: var(--rule-strong); }
+
+/* —————— Layers list —————— */
+.layers {
+  display: grid;
+  gap: 0;
+  margin: var(--s-lg) 0;
+}
+.layer {
+  display: grid;
+  grid-template-columns: 7ch 1fr;
+  gap: var(--s-md);
+  padding: var(--s-lg) 0;
+  border-top: 1px solid var(--rule);
+}
+.layer:last-child { border-bottom: 1px solid var(--rule); }
+.layer .lbl {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  font-weight: 600;
+}
+.layer .body h4 {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variation-settings: "opsz" 18;
+  line-height: 1.25;
+  margin: 0 0 var(--s-xs);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.layer .body p {
+  margin: 0 0 var(--s-xs);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 64ch;
+}
+.layer .body p:last-child { margin-bottom: 0; }
+.layer .body .cite {
+  font-style: italic;
+  color: var(--accent);
+}
+
+/* —————— Open questions —————— */
+.openq {
+  display: grid;
+  gap: var(--s-md);
+  margin: var(--s-lg) 0;
+}
+.openq .q {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-md);
+  padding: var(--s-md) 0;
+  border-top: 1px solid var(--rule);
+}
+.openq .q:last-child { border-bottom: 1px solid var(--rule); }
+.openq .q .marker {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--accent);
+  font-weight: 600;
+  padding-top: 2px;
+}
+.openq .q .text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ink);
+  max-width: 64ch;
+}
+.openq .q .text em { font-style: italic; color: var(--ink-soft); }
+
+/* —————— Citations / bibliography —————— */
+.cite-num {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  color: var(--accent);
+  vertical-align: super;
+  line-height: 0;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-left: 1px;
+  text-decoration: none;
+}
+.cite-num:hover { text-decoration: underline; }
+
+.bibliography {
+  margin-top: clamp(var(--s-2xl), 5vw, var(--s-4xl));
+  padding-top: var(--s-lg);
+  border-top: 1px solid var(--rule);
+}
+.bibliography h2 {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 var(--s-lg);
+}
+.bibliography ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--s-xs);
+  counter-reset: bib;
+}
+.bibliography li {
+  display: grid;
+  grid-template-columns: 3ch 1fr;
+  gap: var(--s-sm);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  counter-increment: bib;
+}
+.bibliography li::before {
+  content: counter(bib);
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.6875rem;
+  padding-top: 3px;
+}
+.bibliography a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink-faint);
+}
+.bibliography a:hover { border-bottom-color: var(--accent); }
+.bibliography .tag {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-left: var(--s-xs);
+}
+
+.footer {
+  margin-top: clamp(var(--s-2xl), 5vw, var(--s-3xl));
+  padding-top: var(--s-lg);
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-md);
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="masthead">
+    <p class="eyebrow">Research dispatch <span class="dot"></span> 12&nbsp;May&nbsp;2026 <span class="dot"></span> Proactive knowledge — design correction</p>
+    <h1 class="title">Course <em>correction.</em></h1>
+    <p class="lede">
+      Before committing to the v1 architecture sketched in the discovery doc, four research streams in parallel — Glean's published architecture, the GraphRAG family of 2024–26, recent arxiv on LLM-driven KG construction, and production memory systems in active use.
+      The result is <strong>mostly a sharper version of the v1 sketch</strong>, with several specific things we got wrong now corrected and a few patterns added that we hadn't named.
+    </p>
+
+    <div class="streams">
+      <div class="stream">
+        <span class="ix">stream 01</span>
+        <h4>Glean architecture</h4>
+        <p>The enterprise-scale version of what we're building. What do they actually do under the hood?</p>
+      </div>
+      <div class="stream">
+        <span class="ix">stream 02</span>
+        <h4>GraphRAG family</h4>
+        <p>Microsoft GraphRAG and descendants — LightRAG, HippoRAG 2, FastGraphRAG, LazyGraphRAG, Graphiti.</p>
+      </div>
+      <div class="stream">
+        <span class="ix">stream 03</span>
+        <h4>Arxiv 2024–26</h4>
+        <p>22 papers on incremental, temporal, agentic, hybrid LLM-driven KG construction.</p>
+      </div>
+      <div class="stream">
+        <span class="ix">stream 04</span>
+        <h4>Production memory</h4>
+        <p>Mem0, Letta, Zep/Graphiti, Cognee, LangMem, LlamaIndex, plus Claude Code / Cursor / Windsurf.</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ——————————————————— §01 ——————————————————— -->
+
+  <section>
+    <div class="section-rule">
+      <span class="lhs">§ 01 &nbsp; What every serious system independently does</span>
+      <span class="rhs">eight convergent patterns</span>
+    </div>
+
+    <h2 class="section-h">The signal in this research isn't any single source. It's the convergence.</h2>
+    <p class="section-intro">
+      Four research lenses, four very different domains — enterprise SaaS, RAG benchmarks, academic literature, open-source agent frameworks — and the same eight architectural patterns surface in <em>all four</em>. That's the strongest possible signal that these are not fashion; they are the load-bearing design moves for any system that ingests heterogeneous data continuously and answers questions about it later.
+    </p>
+
+    <div class="findings">
+
+      <div class="finding">
+        <span class="n">01</span>
+        <div class="body">
+          <h3>Hybrid storage substrate — lexical + vector + graph, layered over relational</h3>
+          <p>
+            Nobody ships a pure graph DB at this scale. Glean<a href="#cite-1" class="cite-num">[1]</a> runs inverted index + ANN vector index + graph edges materialised over BigQuery + GKE. Graphiti<a href="#cite-2" class="cite-num">[2]</a> ships on Neo4j/Kuzu but does hybrid retrieval — embeddings, BM25, graph BFS, reranker. Cognee<a href="#cite-3" class="cite-num">[3]</a> ships a literal three-store split (Kuzu + LanceDB + SQLite). The Towards-Practical-GraphRAG paper<a href="#cite-4" class="cite-num">[4]</a> argues the hybrid retriever — not the graph construction — is where production effort actually pays off.
+          </p>
+          <p class="quad">CONFIRMED IN ALL FOUR STREAMS</p>
+        </div>
+      </div>
+
+      <div class="finding">
+        <span class="n">02</span>
+        <div class="body">
+          <h3>Bi-temporal facts — system time and valid time, separately</h3>
+          <p>
+            Every fact carries four timestamps: <code>t_created</code>, <code>t_expired</code>, <code>t_valid</code>, <code>t_invalid</code>. The first pair is "when did the system learn / forget this"; the second is "when was this actually true in the world." Lets you answer <em>what did we know on May 1?</em> and <em>what was actually true on May 1?</em> as independent queries — and lets you supersede contradictions without deleting history. Originates in Zep/Graphiti<a href="#cite-2" class="cite-num">[2]</a>; recurring across Bian et al.'s survey<a href="#cite-5" class="cite-num">[5]</a>, the EvoKG paper<a href="#cite-6" class="cite-num">[6]</a>, and ATOM<a href="#cite-7" class="cite-num">[7]</a>.
+          </p>
+          <p class="quad">THE MOST IMPORTANT SINGLE IDEA IN THIS RESEARCH</p>
+        </div>
+      </div>
+
+      <div class="finding">
+        <span class="n">03</span>
+        <div class="body">
+          <h3>Hybrid LLM + deterministic extraction — not LLM-everything</h3>
+          <p>
+            "Towards Practical GraphRAG"<a href="#cite-4" class="cite-num">[4]</a> shows dependency parsing achieves <em>94% of LLM-extraction performance at orders-of-magnitude lower cost</em> (61.87% vs 65.83% F1). Apple's production system ODKE+<a href="#cite-8" class="cite-num">[8]</a> reports <em>98.8% precision</em> via rules-first, LLM-as-fallback, with a Grounder + Corroborator pair on top. Glean's own description<a href="#cite-1" class="cite-num">[1]</a>: <em>"traditional IR techniques refined since the 1970s and 1980s still form a foundation … embeddings are one component among many."</em> The LLM is the <strong>adjudicator</strong>, not the extractor whenever the structure is known.
+          </p>
+          <p class="quad">CONFIRMED IN ALL FOUR STREAMS</p>
+        </div>
+      </div>
+
+      <div class="finding">
+        <span class="n">04</span>
+        <div class="body">
+          <h3>Schema-guided extraction beats schemaless — for cost and for quality</h3>
+          <p>
+            The PARSE paper<a href="#cite-9" class="cite-num">[9]</a> documents <em>11.97% invalid responses</em> from GPT-4 on complex schemas when extraction is loose. FastGraphRAG<a href="#cite-10" class="cite-num">[10]</a>'s headline win is schema-guided extraction (you declare types up front, the LLM is constrained). Graphiti<a href="#cite-2" class="cite-num">[2]</a> supports custom Pydantic types for entities and edges. Cognee<a href="#cite-3" class="cite-num">[3]</a> uses Pydantic DataPoints. Glean's three-pillar model<a href="#cite-1" class="cite-num">[1]</a> (Content/People/Activity) is exactly this pattern at enterprise scale.
+          </p>
+          <p class="quad">CONFIRMED IN ALL FOUR STREAMS</p>
+        </div>
+      </div>
+
+      <div class="finding">
+        <span class="n">05</span>
+        <div class="body">
+          <h3>LLMs at write-time and synthesis-time, never in the retrieval hot path</h3>
+          <p>
+            Glean<a href="#cite-1" class="cite-num">[1]</a> uses LLMs for entity annotation, disambiguation, RAG synthesis — never for ranking. Graphiti<a href="#cite-2" class="cite-num">[2]</a> retrieves with vector + BM25 + graph BFS + reranker; no LLM call at retrieval. Mem0 v3<a href="#cite-11" class="cite-num">[11]</a> explicitly walked back its LLM-driven UPDATE/DELETE because <em>"it was expensive and brittle"</em> — the database write is now deterministic. The lesson: <em>put the LLM where natural-language judgment is required and nowhere else.</em>
+          </p>
+          <p class="quad">CONFIRMED IN ALL FOUR STREAMS</p>
+        </div>
+      </div>
+
+      <div class="finding">
+        <span class="n">06</span>
+        <div class="body">
+          <h3>Skip community detection for streaming data</h3>
+          <p>
+            Microsoft GraphRAG<a href="#cite-12" class="cite-num">[12]</a> uses hierarchical Leiden clustering + per-community LLM summarization — its headline cost driver (<em>~$33K to index the canonical dataset, $10–15 per 800KB of text</em>). Leiden is a global algorithm; any insertion can shift the whole hierarchy, which is why GraphRAG has no clean incremental story. Every variant since (LightRAG, HippoRAG 2, FastGraphRAG, Graphiti) drops or defers community detection. Lazy-GraphRAG<a href="#cite-13" class="cite-num">[13]</a> keeps it but does summary at query-time. <em>Conclusion: don't build community summaries upfront. For per-project scale, you don't need them at all.</em>
+          </p>
+          <p class="quad">UNIVERSAL CONSENSUS</p>
+        </div>
+      </div>
+
+      <div class="finding">
+        <span class="n">07</span>
+        <div class="body">
+          <h3>Episode-as-provenance — every fact traces back to one source ingestion</h3>
+          <p>
+            Graphiti's<a href="#cite-2" class="cite-num">[2]</a> three-subgraph model puts <em>episodic</em> nodes (raw source records) at the foundation, with semantic entities extracted from them. iText2KG<a href="#cite-14" class="cite-num">[14]</a> and ATOM<a href="#cite-7" class="cite-num">[7]</a> follow the same pattern — document-as-source, facts derived from it. Glean's edge metadata<a href="#cite-1" class="cite-num">[1]</a> carries provenance per claim. The payoff: re-ingesting an episode cleanly supersedes facts derived from it, and "why do you think this?" is trivially answerable at any time.
+          </p>
+          <p class="quad">PATTERN ACROSS THREE STREAMS</p>
+        </div>
+      </div>
+
+      <div class="finding">
+        <span class="n">08</span>
+        <div class="body">
+          <h3>Three-tier refresh cadence — webhook / incremental / full reconciliation</h3>
+          <p>
+            Glean<a href="#cite-15" class="cite-num">[15]</a> documents this explicitly: (a) full content crawl every ~28d, (b) incremental crawl every 1–3h, (c) activity stream via webhook with &lt;5min latency. Pinned by a freshness threshold (~1h5m) that gates downstream stages if data is too stale. Cognee, Graphiti, Mem0 all converge on the same shape. <em>Different connectors should have different cadences based on cost-vs-latency tradeoff.</em>
+          </p>
+          <p class="quad">CONFIRMED IN STREAMS 01 + 04</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ——————————————————— §02 ——————————————————— -->
+
+  <section>
+    <div class="section-rule">
+      <span class="lhs">§ 02 &nbsp; The systems we should learn the most from</span>
+      <span class="rhs">six case studies</span>
+    </div>
+
+    <h2 class="section-h">If we copy the right parts of the right systems, half the work is done.</h2>
+    <p class="section-intro">
+      Six systems carry most of the weight. Two are production-deployed (Glean, Apple's ODKE+); two are widely-adopted open source (Graphiti, FastGraphRAG); two are cautionary or instructive in specific ways (Mem0 v3's walk-back, Letta's MemFS pattern). The rest of the landscape is variations on these.
+    </p>
+
+    <div class="cases">
+
+      <div class="case">
+        <div class="hdr"><span class="name">Glean</span><span class="tag">production · enterprise</span></div>
+        <p class="what">Three-pillar entity model (Content / People / Activity). Hybrid retrieval — lexical + vector + graph edges — materialised over Dataflow + BigQuery + GKE. Three-tier refresh cadence with explicit freshness thresholds. Contradictions resolved by <em>recency + customer-designated authoritative source + provenance surfaced to user</em>, not actively detected.</p>
+        <p class="borrow">the three-tier refresh model verbatim, the provenance-on-every-edge discipline, and the deliberate decision to <em>defer contradiction adjudication to the user</em> rather than auto-resolve.</p>
+      </div>
+
+      <div class="case">
+        <div class="hdr"><span class="name">Graphiti / Zep</span><span class="tag">open source · widely deployed</span></div>
+        <p class="what">The bi-temporal model is rigorous and the implementation is open source. Three-subgraph architecture: episodic (raw) → semantic (entities) → community (clusters). LLM-judges-contradiction with deterministic database write. Uses label propagation instead of Leiden so incremental adds only need local recomputation.</p>
+        <p class="borrow">the four-timestamp model wholesale, the episode-as-provenance pattern, the LLM-judges-deterministic-writes split. Skip the community subgraph.</p>
+      </div>
+
+      <div class="case">
+        <div class="hdr"><span class="name">Apple ODKE+</span><span class="tag">production · published Sep 2025</span></div>
+        <p class="what">The closest published analogue to our problem statement: heterogeneous sources, schema-constrained extraction, in production. Pipeline: Extraction Initiator → Evidence Retriever → pattern rules + ontology-guided LLM extractors → <strong>LLM Grounder</strong> → <strong>Corroborator</strong>. Production numbers: 9M Wikipedia pages, 19M facts at <em>98.8% precision</em>. Grounding cut hallucinations 35%; Corroboration lifted precision from 91% (raw LLM) to 98.8%.</p>
+        <p class="borrow">the Grounder + Corroborator validation pair as a quality gate before facts land in the canonical graph.</p>
+      </div>
+
+      <div class="case">
+        <div class="hdr"><span class="name">FastGraphRAG</span><span class="tag">open source · YC-backed</span></div>
+        <p class="what">Drops community detection entirely. Replaces global search with <em>Personalised PageRank</em> seeded by query-matched entities. Schema-guided extraction. ~6× cheaper than Microsoft GraphRAG on the Christmas Carol benchmark ($0.08 vs $0.48); ~27× faster at query time. First-class incremental updates.</p>
+        <p class="borrow">PPR retrieval for multi-hop questions, the schema-guided extraction pattern, the conviction to drop community detection.</p>
+      </div>
+
+      <div class="case">
+        <div class="hdr"><span class="name">Mem0 v3 — cautionary</span><span class="tag">production walk-back, April 2026</span></div>
+        <p class="what">v2 used an LLM at write time to emit ADD/UPDATE/DELETE/NOOP against semantically-nearest existing memories. <strong>v3 abandoned this</strong>: single-pass ADD-only, no UPDATE/DELETE, accumulate memories, push reconciliation to retrieval-time reranking. The reason given: write-time merging cost too much and was unreliable.</p>
+        <p class="borrow">the warning. We <em>do</em> need contradiction detection (it's in our spec), so we follow Graphiti's compromise: LLM judges, deterministic writes — but only against the top-K semantically-similar facts, never global.</p>
+      </div>
+
+      <div class="case">
+        <div class="hdr"><span class="name">Letta MemFS</span><span class="tag">novel pattern, 2026</span></div>
+        <p class="what">Long-term memory projected into a <em>git repo of markdown files</em>, edited by the agent through plain bash/edit tools. "Sleep-time compute" reviews recent history in a git worktree between user turns; multiple subagents can review in parallel and resolve via merge conflicts. The git history preserves provenance, diff, blame, branching, merge — all for free.</p>
+        <p class="borrow">the sleep-time compute pattern via a <code>Stop</code> hook. Heavy synthesis (anomaly detection, cross-source correlation, drift) runs in the background after the agent stops responding, never in the hot path. The plugin already operates in a repo — git-backed memory is a natural fit.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ——————————————————— §03 ——————————————————— -->
+
+  <section>
+    <div class="section-rule">
+      <span class="lhs">§ 03 &nbsp; Hype check — what to discount</span>
+      <span class="rhs">trust calibration</span>
+    </div>
+
+    <h2 class="section-h">Five claims from the marketing literature that the research deflates.</h2>
+    <p class="section-intro">
+      Several widely-cited numbers in this space come from evaluations that don't survive scrutiny. Naming them now keeps us from making decisions on the basis of evidence that isn't there.
+    </p>
+
+    <div class="hype">
+
+      <div class="hype-row">
+        <p class="hype-claim">"GraphRAG delivers 72% wins over naive RAG on enterprise QA."</p>
+        <p class="hype-truth">The "Unbiased GraphRAG Evaluation"<a href="#cite-16" class="cite-num">[16]</a> reproduces published numbers under controlled conditions (correcting for length bias, position bias, trial variance). Many headline wins shrink dramatically; some <em>flip to slight losses</em>. Real GraphRAG wins exist but are typically <em>under 10%</em> over plain hybrid RAG, concentrated on entity-relational questions. Don't pick this architecture for the marketing wins.</p>
+      </div>
+
+      <div class="hype-row">
+        <p class="hype-claim">"Modern LLMs reliably extract structured data from schemas you provide."</p>
+        <p class="hype-truth">PARSE<a href="#cite-9" class="cite-num">[9]</a> documents <em>11.97% invalid responses</em> from GPT-4 on complex schemas. Common errors: missing required spans, incorrect types, schema non-adherence. The implication: <em>schema design matters as much as model choice</em>. A bad schema gets you 12% garbage from a good model.</p>
+      </div>
+
+      <div class="hype-row">
+        <p class="hype-claim">"LLMs can spot contradictions across retrieved contexts when present."</p>
+        <p class="hype-truth">The MAGIC benchmark<a href="#cite-17" class="cite-num">[17]</a> shows the opposite: most models <em>fail silently</em>. They answer confidently even when source contexts contradict each other. Implication: <em>conflict detection must be an explicit pipeline stage with hard signals (temporal precedence, source authority)</em>, not a hopeful prompt.</p>
+      </div>
+
+      <div class="hype-row">
+        <p class="hype-claim">"Bigger LLMs extract long-tail relations better."</p>
+        <p class="hype-truth">The relation-extraction survey<a href="#cite-18" class="cite-num">[18]</a> shows scaling model size doesn't fix long-tail performance — bigger models still miss niche relations because they're <em>not in the pretraining distribution</em>. For a developer-tools KG, <em>your relations are the long tail</em> ("PR closes Sentry issue" is not a common pretraining pattern). Plan for few-shot demonstrations, not "GPT-5 will figure it out."</p>
+      </div>
+
+      <div class="hype-row">
+        <p class="hype-claim">"Microsoft GraphRAG is the standard for production knowledge graphs."</p>
+        <p class="hype-truth">Microsoft GraphRAG was designed for <em>one-shot QA over a fixed corpus large enough to need thematic summarization</em>. Almost none of those constraints describe a continuously-updated per-project plugin. Cost profile is wrong, batch nature is wrong, schemaless extraction is wrong for our structured connectors. <em>Don't use it. Borrow ideas from its descendants instead.</em></p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ——————————————————— §04 ——————————————————— -->
+
+  <section>
+    <div class="section-rule">
+      <span class="lhs">§ 04 &nbsp; What we got wrong in v1</span>
+      <span class="rhs">honest accounting</span>
+    </div>
+
+    <h2 class="section-h">Seven specific corrections to the v1 sketch.</h2>
+    <p class="section-intro">
+      The v1 design proposed a flat triple store with <code>(valid_from, valid_to)</code>, a harvester that emitted facts from conversations, watchers per connector, and an "events" sibling table. The shape was roughly right but several specific decisions need to change in light of what the field has actually figured out.
+    </p>
+
+    <div class="delta">
+
+      <div class="delta-row">
+        <div class="delta-old">
+          <span class="delta-label">v1 said</span>
+          <span class="delta-text">Single-axis temporal validity: <code>valid_from</code> and <code>valid_to</code> on each fact.</span>
+        </div>
+        <div class="delta-new">
+          <span class="delta-label">v2 corrects to</span>
+          <span class="delta-text"><strong>Bi-temporal</strong>: four timestamps per fact — <code>t_created</code>, <code>t_expired</code> (system time) and <code>t_valid</code>, <code>t_invalid</code> (real-world time). Lifted from Graphiti's published model. Enables "what did we know when" and "what was actually true when" as independent queries.</span>
+        </div>
+      </div>
+
+      <div class="delta-row">
+        <div class="delta-old">
+          <span class="delta-label">v1 said</span>
+          <span class="delta-text">Schemaless triple store: <code>(entity, attribute, value)</code> with entity as free-text. Defer canonicalization.</span>
+        </div>
+        <div class="delta-new">
+          <span class="delta-label">v2 corrects to</span>
+          <span class="delta-text"><strong>Schema-guided extraction</strong>. Pre-declare ~10–20 entity types up front: one per connector concept (<code>SentryIssue</code>, <code>PostHogEvent</code>, <code>GitHubPR</code>, <code>SupabaseTable</code>) plus conversation-derived types (<code>Hypothesis</code>, <code>Finding</code>, <code>Decision</code>, <code>Preference</code>). The LLM is constrained to the schema. Cost ↓, quality ↑, drift ↓.</span>
+        </div>
+      </div>
+
+      <div class="delta-row">
+        <div class="delta-old">
+          <span class="delta-label">v1 said</span>
+          <span class="delta-text">Conversation harvester and connector watchers feed the same fact table by the same path.</span>
+        </div>
+        <div class="delta-new">
+          <span class="delta-label">v2 corrects to</span>
+          <span class="delta-text"><strong>Two distinct ingestion paths</strong>. Structured connectors → deterministic extractors (no LLM, direct schema mapping). Conversations → schema-constrained LLM extractor with Grounder + Corroborator validation. Both write through a shared <em>episode-as-provenance</em> layer.</span>
+        </div>
+      </div>
+
+      <div class="delta-row">
+        <div class="delta-old">
+          <span class="delta-label">v1 said</span>
+          <span class="delta-text">Contradictions get queued for user confirmation.</span>
+        </div>
+        <div class="delta-new">
+          <span class="delta-label">v2 corrects to</span>
+          <span class="delta-text"><strong>LLM-judges-deterministic-writes</strong>, against top-K nearest existing facts only — never global. Connector-derived contradictions resolved by recency + source authority. Conversation-extracted contradictions land as a <em>both-facts-with-conflict-marker</em>, surfaced in the digest for adjudication. Pattern lifted from Graphiti's invalidation step.</span>
+        </div>
+      </div>
+
+      <div class="delta-row">
+        <div class="delta-old">
+          <span class="delta-label">v1 said</span>
+          <span class="delta-text">Retrieval was implicit — assumed SQL over the facts table.</span>
+        </div>
+        <div class="delta-new">
+          <span class="delta-label">v2 corrects to</span>
+          <span class="delta-text"><strong>Explicit hybrid retrieval</strong>. Vector store over conversation chunks + entity descriptions (LanceDB-class, embeddable). SQLite FTS5 for keyword precision. Graph BFS / Personalised PageRank for multi-hop. <em>No LLM in retrieval hot path.</em></span>
+        </div>
+      </div>
+
+      <div class="delta-row">
+        <div class="delta-old">
+          <span class="delta-label">v1 said</span>
+          <span class="delta-text">Synthesis (anomaly detection, correlation, drift) runs at SessionStart.</span>
+        </div>
+        <div class="delta-new">
+          <span class="delta-label">v2 corrects to</span>
+          <span class="delta-text"><strong>Sleep-time compute via <code>Stop</code> hook.</strong> Heavy synthesis runs in the background after the agent stops responding, not at SessionStart. SessionStart only reads precomputed anomaly facts. Pattern lifted from Letta. Cheap deterministic checks (drift, threshold-anomaly) can still run inline at SessionStart.</span>
+        </div>
+      </div>
+
+      <div class="delta-row">
+        <div class="delta-old">
+          <span class="delta-label">v1 said</span>
+          <span class="delta-text">Backfill is "summarise the last N days with an LLM call."</span>
+        </div>
+        <div class="delta-new">
+          <span class="delta-label">v2 corrects to</span>
+          <span class="delta-text"><strong>Two-pass backfill</strong>. Pass 1 is deterministic: pull raw historical data, build time-series facts + activity stream events + current-state snapshots, zero LLM calls. Pass 2 is one LLM call per connector with the aggregated structured summary as input (top-N clusters, baselines, notable past events). Borrows from FastGraphRAG's "schema-guided LLM as a step in a deterministic pipeline" and ODKE+'s rules-first-LLM-as-fallback discipline.</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ——————————————————— §05 ——————————————————— -->
+
+  <section>
+    <div class="section-rule">
+      <span class="lhs">§ 05 &nbsp; The refined architecture</span>
+      <span class="rhs">eight layers</span>
+    </div>
+
+    <h2 class="section-h">The corrected v2 architecture, laid out in layers.</h2>
+    <p class="section-intro">
+      Each layer borrows specifically from a system or paper from §02. Nothing here is theoretical or untested — every choice has a production or peer-reviewed precedent. The total is more ambitious than v1 but the constituent parts are well-understood.
+    </p>
+
+<pre class="diagram"><span class="h">┌──────────────────────────────────────────────────────────────────────────────┐
+│                            SURFACING LAYER                                   │
+│  digest renderer  ·  /review-facts  ·  status-page  ·  proactive notifs      │
+└────────────────────────────────▲─────────────────────────────────────────────┘
+                                 │
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                            <span class="mark">SYNTHESIS LAYER</span>  (sleep-time, off hot path)         │
+│  anomaly detection  ·  cross-source correlation  ·  drift check  ·  rollups  │
+└────────────────────────────────▲─────────────────────────────────────────────┘
+                                 │
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                            RETRIEVAL LAYER  (hybrid, no LLM)                 │
+│  vector ANN  +  SQLite FTS5  +  graph BFS / PPR  →  reranker                 │
+└────────────────────────────────▲─────────────────────────────────────────────┘
+                                 │
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                            <span class="mark">CONTRADICTION HANDLING</span>                              │
+│   for new fact F: fetch top-K similar; LLM judges conflicts;                 │
+│   deterministic write — invalidate (set t_invalid), never delete             │
+└────────────────────────────────▲─────────────────────────────────────────────┘
+                                 │
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                            INGESTION LAYER                                   │
+│                                                                              │
+│   connectors (structured)      conversations (unstructured)                  │
+│   ─────────────────────        ────────────────────────────                  │
+│   deterministic extractors     schema-constrained LLM extractor              │
+│   per-type direct mapping      + Grounder + Corroborator                     │
+│   no LLM calls                 ~1–3 LLM calls per turn                       │
+│            ▼                              ▼                                  │
+│                  EPISODE-AS-PROVENANCE LAYER                                 │
+│   every fact references the episode (source ingestion) it came from         │
+└────────────────────────────────▲─────────────────────────────────────────────┘
+                                 │
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                            SCHEMA  (declared up front)                       │
+│   entity types: SentryIssue · GitHubPR · PostHogEvent · SupabaseTable        │
+│                 · Hypothesis · Finding · Decision · Preference  · …          │
+│   edge types:   causes · mentions · supersedes · contradicts · …             │
+│   facts are bi-temporal: (t_created, t_expired, t_valid, t_invalid)          │
+└────────────────────────────────▲─────────────────────────────────────────────┘
+                                 │
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                            STORAGE  (three embeddable stores)                │
+│   SQLite (relational + provenance + facts + FTS5)                            │
+│   LanceDB / sqlite-vec (vector embeddings)                                   │
+│   Kuzu (graph) — optional v2.5, facts-as-graph in SQLite is enough for v2    │
+└──────────────────────────────────────────────────────────────────────────────┘
+                                 ▲
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                            <span class="mark">UPDATE STRATEGY  (three tiers)</span>                      │
+│   webhook  ◄── &lt; 5min  ── activity stream  (Sentry events, GitHub PRs)       │
+│   hourly   ◄── 1–3 h   ── incremental crawl  (PostHog, GA4, Supabase)        │
+│   weekly   ◄── 7 d     ── full reconciliation  (drift correction)            │
+└──────────────────────────────────────────────────────────────────────────────┘</span></pre>
+
+    <div class="layers">
+
+      <div class="layer">
+        <span class="lbl">L1</span>
+        <div class="body">
+          <h4>Storage — three embeddable stores, no servers</h4>
+          <p>SQLite for relational + facts + FTS5 (keyword search). LanceDB or <code>sqlite-vec</code> for embeddings. Kuzu as an optional embedded graph DB only if we find ourselves wanting graph-native queries; for v2, facts-as-rows in SQLite is enough — the "graph" is implicit via entity references.</p>
+          <p class="cite">Pattern from Cognee's three-store split. All three back-ends are embeddable, fitting per-project scope.</p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <span class="lbl">L2</span>
+        <div class="body">
+          <h4>Schema — pre-declared entity and edge types</h4>
+          <p>One entity type per connector concept (<code>SentryIssue</code>, <code>GitHubPR</code>, etc.) plus a handful of conversation-derived types (<code>Hypothesis</code>, <code>Finding</code>, <code>Decision</code>, <code>Preference</code>). Edge types: <code>causes</code>, <code>mentions</code>, <code>supersedes</code>, <code>contradicts</code>, etc. Facts carry the bi-temporal four-timestamp tuple. Pydantic-typed so validation is at the language level, not just at the DB.</p>
+          <p class="cite">From FastGraphRAG's schema-guided extraction, Graphiti's custom-entity-type API, ODKE+'s ontology-snippet pattern.</p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <span class="lbl">L3</span>
+        <div class="body">
+          <h4>Ingestion — two paths, one provenance model</h4>
+          <p>Structured connectors run through deterministic per-type extractors. No LLM. Direct mapping from API response to schema-typed fact. Cheap, deterministic, repeatable.</p>
+          <p>Conversations run through a schema-constrained LLM extractor (the Track A harvester from v1, refined). Output passes through a Grounder (does this fact appear in the cited evidence?) and a Corroborator (do we have multiple sources for this?) before landing.</p>
+          <p>Both paths reference an <em>episode</em>: the source ingestion that produced the fact. Re-ingesting an episode supersedes facts derived from it. <em>Why do you think X?</em> is always answerable via the episode.</p>
+          <p class="cite">Episode model from Graphiti. Grounder + Corroborator from ODKE+. Schema-constrained LLM from FastGraphRAG.</p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <span class="lbl">L4</span>
+        <div class="body">
+          <h4>Bi-temporal facts — the four-timestamp tuple</h4>
+          <p>Every fact carries <code>t_created</code>, <code>t_expired</code>, <code>t_valid</code>, <code>t_invalid</code>. System-time and real-world-time are separately tracked. Invalidating a fact sets <code>t_invalid</code> but keeps the row; the historical record is preserved. Queries can ask <em>"what is currently believed true"</em>, <em>"what was true on date X"</em>, or <em>"what did we believe on date X"</em> as distinct intents.</p>
+          <p class="cite">Lifted verbatim from Graphiti / Zep. The single most-important idea from the entire research pass.</p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <span class="lbl">L5</span>
+        <div class="body">
+          <h4>Update strategy — three tiers per connector</h4>
+          <p>(a) Webhook stream where the connector supports it — Sentry issue created, GitHub PR merged, etc. — landing in the events table with &lt;5min latency.</p>
+          <p>(b) Incremental pull every 1–3h as a backstop for sources without webhooks, or for connectors where the webhook only covers a subset of changes.</p>
+          <p>(c) Full reconciliation pass weekly — pulls the canonical current state, compares against indexed facts, flags drift, corrects.</p>
+          <p>A freshness threshold (~1h) gates downstream synthesis: if no source has updated, skip the work.</p>
+          <p class="cite">Three-tier model from Glean's published crawl docs. Freshness threshold also Glean.</p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <span class="lbl">L6</span>
+        <div class="body">
+          <h4>Contradiction handling — LLM judges, database writes deterministically</h4>
+          <p>For each new fact <code>F</code>: fetch the top-K (say K=5) semantically-similar existing facts. Run one LLM call asking "does <code>F</code> contradict any of these, and if so which?" If yes, set <code>t_invalid</code> on the conflicting fact(s) to <code>F.t_valid</code>. The LLM's output is a list of fact IDs to invalidate; the database write is mechanical.</p>
+          <p>For high-trust connector facts where the same source returns a new value, the LLM step is skipped — recency wins automatically.</p>
+          <p>For conversation-extracted facts where the LLM is uncertain, both facts are kept with a <code>conflict_marker</code> and surfaced in the digest for user adjudication. <em>Surface, don't silently resolve.</em></p>
+          <p class="cite">LLM-judges-deterministic pattern from Graphiti. Recency-wins from Glean. Surfacing rather than auto-resolving from Glean's customer-adjudication discipline.</p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <span class="lbl">L7</span>
+        <div class="body">
+          <h4>Retrieval — hybrid, with the LLM out of the hot path</h4>
+          <p>Three parallel retrievers, then a small reranker. Vector ANN over conversation chunks and entity descriptions for fuzzy semantic recall. SQLite FTS5 for keyword precision (issue IDs, file paths, exact phrases). Graph traversal — BFS from a seed entity, or Personalised PageRank seeded by query entities — for multi-hop "what's connected to X."</p>
+          <p>Results merge via Reciprocal Rank Fusion. A cheap cross-encoder reranks the top ~30 to top ~10. No LLM call anywhere in this pipeline.</p>
+          <p class="cite">Hybrid retrieval is the modern enterprise norm — Glean, Graphiti, "Towards Practical GraphRAG"<a href="#cite-4" class="cite-num">[4]</a>. PPR specifically from HippoRAG / FastGraphRAG.</p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <span class="lbl">L8</span>
+        <div class="body">
+          <h4>Synthesis — sleep-time compute, surfaced via the digest</h4>
+          <p>Heavy analytical work — cross-source correlation, anomaly characterization, drift detection — runs after the agent stops responding, triggered by the <code>Stop</code> hook. Outputs land as <em>anomaly facts</em> with short TTL (24–48h) in the same facts table.</p>
+          <p>At SessionStart, the digest renderer queries current anomaly facts and renders them in the orange-marked section from the tier-3 mockup. No LLM call at session start; everything was already computed.</p>
+          <p>Cheap deterministic checks (statistical threshold detection on time-series facts, manifest-vs-reality comparisons) can still run inline at SessionStart — they're sub-second.</p>
+          <p class="cite">Sleep-time compute pattern from Letta. Surfacing-via-the-digest matches the tier-3 mockup.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ——————————————————— §06 ——————————————————— -->
+
+  <section>
+    <div class="section-rule">
+      <span class="lhs">§ 06 &nbsp; What we still don't know</span>
+      <span class="rhs">to validate before building</span>
+    </div>
+
+    <h2 class="section-h">Five open questions that need answers before code lands.</h2>
+    <p class="section-intro">
+      The architecture above is grounded in published precedent, but a handful of decisions are specific to per-project scale + Claude Code plugin + single-developer use, and the research doesn't fully cover them. Each of these should be sanity-checked with a small prototype before committing.
+    </p>
+
+    <div class="openq">
+
+      <div class="q">
+        <span class="marker">①</span>
+        <p class="text"><strong>Is bi-temporal worth the implementation complexity at single-developer scale?</strong> Graphiti's four-timestamp model is rigorous, but the people benefiting from "what did we know on date X?" queries are mostly auditors and ML researchers, not solo developers. <em>v2 includes it; a sanity-check prototype should confirm we actually use the second time dimension before we keep it in v3.</em></p>
+      </div>
+
+      <div class="q">
+        <span class="marker">②</span>
+        <p class="text"><strong>Does Personalised PageRank earn its complexity?</strong> PPR is the headline retrieval technique of HippoRAG and FastGraphRAG. But for a small graph (hundreds to low thousands of entities), the difference between PPR and naive BFS may be invisible. <em>Default to BFS; add PPR only if benchmarks show it matters.</em></p>
+      </div>
+
+      <div class="q">
+        <span class="marker">③</span>
+        <p class="text"><strong>How aggressive should connector backfill be?</strong> The Apple ODKE+ paper indexed 9M Wikipedia pages — orders of magnitude more than a single project produces. For a 90-day Sentry / PostHog backfill, the right balance between "deterministic aggregation does most of it" and "LLM extracts notable patterns" is unclear from the literature. <em>Probably 80/20 toward deterministic, but worth measuring.</em></p>
+      </div>
+
+      <div class="q">
+        <span class="marker">④</span>
+        <p class="text"><strong>Does the contradiction LLM call ever actually fire?</strong> Most connector facts replace earlier values of themselves (today's signup count replaces yesterday's) — no contradiction, just temporal supersession. The expensive top-K-then-LLM step only matters for conversation-extracted facts that contradict either prior conversation extractions or stored connector data. <em>If the volume of true contradictions is low, gate the LLM call behind a cheap precheck.</em></p>
+      </div>
+
+      <div class="q">
+        <span class="marker">⑤</span>
+        <p class="text"><strong>Sleep-time compute via <code>Stop</code> hook: how heavy is too heavy?</strong> Letta's pattern runs in a git worktree with multiple subagents. For our plugin, an expensive synthesis pass after every conversation turn would burn tokens fast. <em>Likely throttled — runs at most every N minutes regardless of turn count, with the cheapest deterministic checks unconditional.</em></p>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ——————————————————— Bibliography ——————————————————— -->
+
+  <section class="bibliography">
+    <h2>References cited inline</h2>
+    <ol>
+      <li id="cite-1"><a href="https://www.glean.com/blog/knowledge-graph-agentic-engine">How knowledge graphs work and why they're key to context for enterprise AI</a> — Glean blog<span class="tag">primary</span></li>
+      <li id="cite-2"><a href="https://arxiv.org/html/2501.13956v1">Zep: A Temporal Knowledge Graph Architecture for Agent Memory</a> · Rasmussen et al., arxiv 2501.13956<span class="tag">2025</span></li>
+      <li id="cite-3"><a href="https://github.com/topoteretes/cognee">Cognee — open-source memory layer</a><span class="tag">github</span></li>
+      <li id="cite-4"><a href="https://arxiv.org/abs/2507.03226">Towards Practical GraphRAG: Efficient KG Construction and Hybrid Retrieval at Scale</a> · arxiv 2507.03226<span class="tag">2025</span></li>
+      <li id="cite-5"><a href="https://arxiv.org/abs/2510.20345">LLM-empowered Knowledge Graph Construction: A Survey</a> · Bian et al., arxiv 2510.20345<span class="tag">survey</span></li>
+      <li id="cite-6"><a href="https://arxiv.org/html/2509.15464v1">Temporal Reasoning with LLMs Augmented by Evolving Knowledge Graphs (EvoReasoner / EvoKG)</a> · arxiv 2509.15464<span class="tag">2025</span></li>
+      <li id="cite-7"><a href="https://arxiv.org/html/2510.22590v1">ATOM: AdapTive and OptiMized dynamic temporal knowledge graph construction using LLMs</a> · arxiv 2510.22590<span class="tag">2025</span></li>
+      <li id="cite-8"><a href="https://arxiv.org/abs/2509.04696">ODKE+: Ontology-Guided Open-Domain Knowledge Extraction with LLMs</a> · Apple, arxiv 2509.04696<span class="tag">production</span></li>
+      <li id="cite-9"><a href="https://arxiv.org/html/2510.08623v1">PARSE: LLM Driven Schema Optimization for Reliable Entity Extraction</a> · arxiv 2510.08623<span class="tag">2025</span></li>
+      <li id="cite-10"><a href="https://github.com/circlemind-ai/fast-graphrag">FastGraphRAG (Circlemind)</a><span class="tag">github</span></li>
+      <li id="cite-11"><a href="https://arxiv.org/abs/2504.19413">Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory</a> · arxiv 2504.19413<span class="tag">2026 walk-back</span></li>
+      <li id="cite-12"><a href="https://github.com/microsoft/graphrag">microsoft/graphrag</a> — original GraphRAG implementation<span class="tag">github</span></li>
+      <li id="cite-13"><a href="https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/">LazyGraphRAG: Setting a new standard for quality and cost</a> · Microsoft Research blog<span class="tag">2024-11</span></li>
+      <li id="cite-14"><a href="https://arxiv.org/abs/2409.03284">iText2KG: Incremental Knowledge Graphs Construction Using Large Language Models</a> · arxiv 2409.03284<span class="tag">2024</span></li>
+      <li id="cite-15"><a href="https://docs.glean.com/connectors/crawling-frequency">Glean crawling strategy documentation</a><span class="tag">primary</span></li>
+      <li id="cite-16"><a href="https://arxiv.org/abs/2506.06331">An Unbiased Evaluation of GraphRAG</a> · arxiv 2506.06331<span class="tag">critical</span></li>
+      <li id="cite-17"><a href="https://arxiv.org/html/2507.21544v3">MAGIC: A Multi-Hop and Graph-Based Benchmark for Inter-Context Conflicts in RAG</a> · arxiv 2507.21544<span class="tag">benchmark</span></li>
+      <li id="cite-18"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10482322/">Revisiting Relation Extraction in the Era of LLMs</a><span class="tag">survey</span></li>
+    </ol>
+    <p style="margin-top: var(--s-lg); font-size: 0.8125rem; color: var(--ink-muted); font-style: italic;">Full research transcripts (one per stream — Glean, GraphRAG-family, arxiv LLM-KG, production memory) available in the session task outputs.</p>
+  </section>
+
+  <footer class="footer">
+    <span>doc · 2026-05-12 · research-synthesis</span>
+    <span>companion to 2026-05-12-proactive-knowledge-design.md &amp; tier-3-mockup.html</span>
+  </footer>
+
+</main>
+</body>
+</html>

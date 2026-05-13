@@ -1,0 +1,351 @@
+{
+  "project": "joygram",
+  "organization": "joygram-io",
+  "as_of": "2026-05-12T14:30:00Z",
+  "lookback_days": 90,
+  "total_issues": 20,
+  "by_status": {
+    "unresolved": 18,
+    "resolved": 2
+  },
+  "by_level": {
+    "warning": 8,
+    "error": 11,
+    "info": 1
+  },
+  "by_platform": {
+    "python": 14,
+    "javascript": 5,
+    "cocoa": 1
+  },
+  "open_count": 18,
+  "longest_unresolved": [
+    {
+      "id": "4521",
+      "title": "Memory leak in WebSocket session handler",
+      "days_unresolved": 90,
+      "event_count": 1822,
+      "user_count": 67,
+      "filename": "api/realtime/session_manager.py"
+    },
+    {
+      "id": "4892",
+      "title": "Payment timeout on Stripe webhook",
+      "days_unresolved": 62,
+      "event_count": 3247,
+      "user_count": 127,
+      "filename": "api/payments/stripe_webhook.py"
+    },
+    {
+      "id": "5102",
+      "title": "Auth session expired unexpectedly mid-request",
+      "days_unresolved": 44,
+      "event_count": 891,
+      "user_count": 234,
+      "filename": "api/auth/session.py"
+    },
+    {
+      "id": "5198",
+      "title": "OAuth callback state mismatch",
+      "days_unresolved": 29,
+      "event_count": 124,
+      "user_count": 41,
+      "filename": "api/auth/oauth_callback.py"
+    },
+    {
+      "id": "5212",
+      "title": "Postgres deadlock on conversations table",
+      "days_unresolved": 28,
+      "event_count": 467,
+      "user_count": 89,
+      "filename": "api/database/conversations.py"
+    },
+    {
+      "id": "5240",
+      "title": "S3 upload retry exhausted",
+      "days_unresolved": 23,
+      "event_count": 312,
+      "user_count": 178,
+      "filename": "api/media/upload_handler.py"
+    }
+  ],
+  "top_by_events": [
+    {
+      "id": "4892",
+      "title": "Payment timeout on Stripe webhook",
+      "events": 3247,
+      "users": 127
+    },
+    {
+      "id": "4521",
+      "title": "Memory leak in WebSocket session handler",
+      "events": 1822,
+      "users": 67
+    },
+    {
+      "id": "5340",
+      "title": "WebSocket connection dropped unexpectedly",
+      "events": 1456,
+      "users": 432
+    },
+    {
+      "id": "5470",
+      "title": "Database connection pool exhausted",
+      "events": 892,
+      "users": 234
+    },
+    {
+      "id": "5102",
+      "title": "Auth session expired unexpectedly mid-request",
+      "events": 891,
+      "users": 234
+    },
+    {
+      "id": "5380",
+      "title": "Stripe webhook signature verification failed",
+      "events": 567,
+      "users": 0
+    }
+  ],
+  "top_by_users": [
+    {
+      "id": "5340",
+      "title": "WebSocket connection dropped unexpectedly",
+      "events": 1456,
+      "users": 432
+    },
+    {
+      "id": "5102",
+      "title": "Auth session expired unexpectedly mid-request",
+      "events": 891,
+      "users": 234
+    },
+    {
+      "id": "5470",
+      "title": "Database connection pool exhausted",
+      "events": 892,
+      "users": 234
+    },
+    {
+      "id": "5300",
+      "title": "iOS push notification token registration failed",
+      "events": 234,
+      "users": 198
+    },
+    {
+      "id": "5240",
+      "title": "S3 upload retry exhausted",
+      "events": 312,
+      "users": 178
+    },
+    {
+      "id": "5530",
+      "title": "404 on /api/messages/{id}",
+      "events": 234,
+      "users": 178
+    }
+  ],
+  "clusters_by_module_prefix": {
+    "api/payments": [
+      {
+        "id": "4892",
+        "title": "Payment timeout on Stripe webhook",
+        "filename": "api/payments/stripe_webhook.py",
+        "status": "unresolved",
+        "events": 3247
+      },
+      {
+        "id": "5380",
+        "title": "Stripe webhook signature verification failed",
+        "filename": "api/payments/stripe_webhook.py",
+        "status": "unresolved",
+        "events": 567
+      }
+    ],
+    "api/auth": [
+      {
+        "id": "5102",
+        "title": "Auth session expired unexpectedly mid-request",
+        "filename": "api/auth/session.py",
+        "status": "unresolved",
+        "events": 891
+      },
+      {
+        "id": "5198",
+        "title": "OAuth callback state mismatch",
+        "filename": "api/auth/oauth_callback.py",
+        "status": "unresolved",
+        "events": 124
+      }
+    ],
+    "api/database": [
+      {
+        "id": "5212",
+        "title": "Postgres deadlock on conversations table",
+        "filename": "api/database/conversations.py",
+        "status": "unresolved",
+        "events": 467
+      },
+      {
+        "id": "5470",
+        "title": "Database connection pool exhausted",
+        "filename": "api/database/pool.py",
+        "status": "unresolved",
+        "events": 892
+      }
+    ],
+    "api/media": [
+      {
+        "id": "5240",
+        "title": "S3 upload retry exhausted",
+        "filename": "api/media/upload_handler.py",
+        "status": "unresolved",
+        "events": 312
+      },
+      {
+        "id": "5520",
+        "title": "Image processing failed: unsupported format (HEIC)",
+        "filename": "api/media/image_processor.py",
+        "status": "unresolved",
+        "events": 56
+      }
+    ],
+    "web/src": [
+      {
+        "id": "5267",
+        "title": "CSRF token mismatch on form submission",
+        "filename": "web/src/middleware/csrf.ts",
+        "status": "unresolved",
+        "events": 89
+      },
+      {
+        "id": "5340",
+        "title": "WebSocket connection dropped unexpectedly",
+        "filename": "web/src/services/websocket_client.ts",
+        "status": "unresolved",
+        "events": 1456
+      },
+      {
+        "id": "5398",
+        "title": "TypeError: Cannot read property 'items' of undefined",
+        "filename": "web/src/components/checkout/CartSummary.tsx",
+        "status": "unresolved",
+        "events": 412
+      },
+      {
+        "id": "5400",
+        "title": "CDN asset 404 on /static/*.woff2",
+        "filename": "web/src/utils/font_loader.ts",
+        "status": "resolved",
+        "events": 234
+      },
+      {
+        "id": "5512",
+        "title": "Rate limit exceeded on Sentry reporting",
+        "filename": "web/src/services/error_reporter.ts",
+        "status": "unresolved",
+        "events": 23
+      }
+    ],
+    "api/checkout": [
+      {
+        "id": "5421",
+        "title": "NullPointerException in cart validation",
+        "filename": "api/checkout/cart_validator.py",
+        "status": "unresolved",
+        "events": 167
+      },
+      {
+        "id": "5450",
+        "title": "Validation failed: missing payment_method",
+        "filename": "api/checkout/payment_processor.py",
+        "status": "unresolved",
+        "events": 78
+      }
+    ]
+  },
+  "recently_new": [
+    {
+      "id": "5470",
+      "title": "Database connection pool exhausted",
+      "days_old": 5,
+      "events": 892,
+      "users": 234,
+      "status": "unresolved",
+      "filename": "api/database/pool.py"
+    },
+    {
+      "id": "5398",
+      "title": "TypeError: Cannot read property 'items' of undefined",
+      "days_old": 2,
+      "events": 412,
+      "users": 89,
+      "status": "unresolved",
+      "filename": "web/src/components/checkout/CartSummary.tsx"
+    },
+    {
+      "id": "5421",
+      "title": "NullPointerException in cart validation",
+      "days_old": 3,
+      "events": 167,
+      "users": 56,
+      "status": "unresolved",
+      "filename": "api/checkout/cart_validator.py"
+    },
+    {
+      "id": "5450",
+      "title": "Validation failed: missing payment_method",
+      "days_old": 3,
+      "events": 78,
+      "users": 34,
+      "status": "unresolved",
+      "filename": "api/checkout/payment_processor.py"
+    },
+    {
+      "id": "5520",
+      "title": "Image processing failed: unsupported format (HEIC)",
+      "days_old": 2,
+      "events": 56,
+      "users": 41,
+      "status": "unresolved",
+      "filename": "api/media/image_processor.py"
+    },
+    {
+      "id": "5495",
+      "title": "JSON parse error on incoming webhook payload",
+      "days_old": 3,
+      "events": 34,
+      "users": 0,
+      "status": "unresolved",
+      "filename": "api/webhooks/dispatcher.py"
+    },
+    {
+      "id": "5512",
+      "title": "Rate limit exceeded on Sentry reporting",
+      "days_old": 4,
+      "events": 23,
+      "users": 18,
+      "status": "unresolved",
+      "filename": "web/src/services/error_reporter.ts"
+    }
+  ],
+  "recently_resolved": [
+    {
+      "id": "5325",
+      "title": "Encryption key rotation failed",
+      "days_since_resolution": 3
+    },
+    {
+      "id": "5400",
+      "title": "CDN asset 404 on /static/*.woff2",
+      "days_since_resolution": 4
+    }
+  ],
+  "unresolved_by_release": {
+    "joygram-api@2.5.4": 3,
+    "joygram-api@2.5.5": 3,
+    "joygram-api@2.5.0": 2,
+    "joygram-web@1.9.0": 2,
+    "joygram-api@2.3.4": 1
+  }
+}

@@ -1,0 +1,368 @@
+{
+  "project": "joygram",
+  "organization": "joygram-io",
+  "as_of": "2026-05-12T14:30:00Z",
+  "lookback_days": 90,
+  "issues": [
+    {
+      "id": "4521",
+      "title": "Memory leak in WebSocket session handler",
+      "level": "warning",
+      "platform": "python",
+      "status": "unresolved",
+      "first_seen": "2026-02-11T03:47:00Z",
+      "last_seen": "2026-05-12T11:22:00Z",
+      "event_count": 1822,
+      "user_count": 67,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-api@2.3.4", "server_name": "api-worker-*"},
+      "metadata": {
+        "filename": "api/realtime/session_manager.py",
+        "function": "handle_persistent_connection",
+        "type": "MemoryWarning"
+      }
+    },
+    {
+      "id": "4892",
+      "title": "Payment timeout on Stripe webhook",
+      "level": "error",
+      "platform": "python",
+      "status": "unresolved",
+      "first_seen": "2026-03-11T08:24:00Z",
+      "last_seen": "2026-05-12T13:45:00Z",
+      "event_count": 3247,
+      "user_count": 127,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-api@2.4.1"},
+      "metadata": {
+        "filename": "api/payments/stripe_webhook.py",
+        "function": "handle_payment_event",
+        "type": "TimeoutError"
+      }
+    },
+    {
+      "id": "5102",
+      "title": "Auth session expired unexpectedly mid-request",
+      "level": "error",
+      "platform": "python",
+      "status": "unresolved",
+      "first_seen": "2026-03-28T16:12:00Z",
+      "last_seen": "2026-05-12T12:55:00Z",
+      "event_count": 891,
+      "user_count": 234,
+      "assignee": "alex@joygram.io",
+      "tags": {"environment": "production", "release": "joygram-api@2.4.3"},
+      "metadata": {
+        "filename": "api/auth/session.py",
+        "function": "validate_session_token",
+        "type": "SessionExpiredError"
+      }
+    },
+    {
+      "id": "5198",
+      "title": "OAuth callback state mismatch",
+      "level": "warning",
+      "platform": "python",
+      "status": "unresolved",
+      "first_seen": "2026-04-12T22:08:00Z",
+      "last_seen": "2026-05-11T19:30:00Z",
+      "event_count": 124,
+      "user_count": 41,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-api@2.5.0"},
+      "metadata": {
+        "filename": "api/auth/oauth_callback.py",
+        "function": "handle_oauth_return",
+        "type": "StateValidationError"
+      }
+    },
+    {
+      "id": "5212",
+      "title": "Postgres deadlock on conversations table",
+      "level": "error",
+      "platform": "python",
+      "status": "unresolved",
+      "first_seen": "2026-04-14T11:04:00Z",
+      "last_seen": "2026-05-12T09:18:00Z",
+      "event_count": 467,
+      "user_count": 89,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-api@2.5.0", "db": "postgres-15"},
+      "metadata": {
+        "filename": "api/database/conversations.py",
+        "function": "update_message_status",
+        "type": "DeadlockDetected"
+      }
+    },
+    {
+      "id": "5240",
+      "title": "S3 upload retry exhausted",
+      "level": "error",
+      "platform": "python",
+      "status": "unresolved",
+      "first_seen": "2026-04-18T14:55:00Z",
+      "last_seen": "2026-05-12T10:42:00Z",
+      "event_count": 312,
+      "user_count": 178,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-api@2.5.1"},
+      "metadata": {
+        "filename": "api/media/upload_handler.py",
+        "function": "upload_with_retry",
+        "type": "BotoRetryError"
+      }
+    },
+    {
+      "id": "5267",
+      "title": "CSRF token mismatch on form submission",
+      "level": "warning",
+      "platform": "javascript",
+      "status": "unresolved",
+      "first_seen": "2026-04-20T07:33:00Z",
+      "last_seen": "2026-05-12T08:01:00Z",
+      "event_count": 89,
+      "user_count": 76,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-web@1.8.2"},
+      "metadata": {
+        "filename": "web/src/middleware/csrf.ts",
+        "function": "validateCSRFToken",
+        "type": "CSRFError"
+      }
+    },
+    {
+      "id": "5300",
+      "title": "iOS push notification token registration failed",
+      "level": "error",
+      "platform": "cocoa",
+      "status": "unresolved",
+      "first_seen": "2026-04-24T18:22:00Z",
+      "last_seen": "2026-05-12T07:14:00Z",
+      "event_count": 234,
+      "user_count": 198,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-ios@4.2.0", "device": "iPhone"},
+      "metadata": {
+        "filename": "mobile/ios/PushService.swift",
+        "function": "registerForRemoteNotifications",
+        "type": "APNSRegistrationError"
+      }
+    },
+    {
+      "id": "5325",
+      "title": "Encryption key rotation failed",
+      "level": "error",
+      "platform": "python",
+      "status": "resolved",
+      "first_seen": "2026-04-15T03:11:00Z",
+      "last_seen": "2026-05-09T01:47:00Z",
+      "event_count": 145,
+      "user_count": 12,
+      "assignee": "alex@joygram.io",
+      "tags": {"environment": "production", "release": "joygram-api@2.5.2"},
+      "metadata": {
+        "filename": "api/security/key_rotation.py",
+        "function": "rotate_session_keys",
+        "type": "KeyRotationError"
+      }
+    },
+    {
+      "id": "5340",
+      "title": "WebSocket connection dropped unexpectedly",
+      "level": "warning",
+      "platform": "javascript",
+      "status": "unresolved",
+      "first_seen": "2026-04-27T12:00:00Z",
+      "last_seen": "2026-05-12T14:18:00Z",
+      "event_count": 1456,
+      "user_count": 432,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-web@1.8.4"},
+      "metadata": {
+        "filename": "web/src/services/websocket_client.ts",
+        "function": "handleConnectionLoss",
+        "type": "WebSocketError"
+      }
+    },
+    {
+      "id": "5380",
+      "title": "Stripe webhook signature verification failed",
+      "level": "warning",
+      "platform": "python",
+      "status": "unresolved",
+      "first_seen": "2026-05-01T05:30:00Z",
+      "last_seen": "2026-05-12T13:01:00Z",
+      "event_count": 567,
+      "user_count": 0,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-api@2.5.3", "actor": "stripe-webhook"},
+      "metadata": {
+        "filename": "api/payments/stripe_webhook.py",
+        "function": "verify_webhook_signature",
+        "type": "SignatureVerificationError"
+      }
+    },
+    {
+      "id": "5398",
+      "title": "TypeError: Cannot read property 'items' of undefined",
+      "level": "error",
+      "platform": "javascript",
+      "status": "unresolved",
+      "first_seen": "2026-05-10T10:14:00Z",
+      "last_seen": "2026-05-12T14:25:00Z",
+      "event_count": 412,
+      "user_count": 89,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-web@1.9.0"},
+      "metadata": {
+        "filename": "web/src/components/checkout/CartSummary.tsx",
+        "function": "renderCartItems",
+        "type": "TypeError"
+      }
+    },
+    {
+      "id": "5400",
+      "title": "CDN asset 404 on /static/*.woff2",
+      "level": "warning",
+      "platform": "javascript",
+      "status": "resolved",
+      "first_seen": "2026-04-25T16:00:00Z",
+      "last_seen": "2026-05-07T22:13:00Z",
+      "event_count": 234,
+      "user_count": 89,
+      "assignee": "priya@joygram.io",
+      "tags": {"environment": "production", "release": "joygram-web@1.8.3"},
+      "metadata": {
+        "filename": "web/src/utils/font_loader.ts",
+        "function": "preloadFonts",
+        "type": "NetworkError"
+      }
+    },
+    {
+      "id": "5421",
+      "title": "NullPointerException in cart validation",
+      "level": "error",
+      "platform": "python",
+      "status": "unresolved",
+      "first_seen": "2026-05-08T19:33:00Z",
+      "last_seen": "2026-05-12T13:55:00Z",
+      "event_count": 167,
+      "user_count": 56,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-api@2.5.4"},
+      "metadata": {
+        "filename": "api/checkout/cart_validator.py",
+        "function": "validate_cart_items",
+        "type": "AttributeError"
+      }
+    },
+    {
+      "id": "5450",
+      "title": "Validation failed: missing payment_method",
+      "level": "warning",
+      "platform": "python",
+      "status": "unresolved",
+      "first_seen": "2026-05-09T11:08:00Z",
+      "last_seen": "2026-05-12T12:20:00Z",
+      "event_count": 78,
+      "user_count": 34,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-api@2.5.4"},
+      "metadata": {
+        "filename": "api/checkout/payment_processor.py",
+        "function": "prepare_payment_intent",
+        "type": "ValidationError"
+      }
+    },
+    {
+      "id": "5470",
+      "title": "Database connection pool exhausted",
+      "level": "error",
+      "platform": "python",
+      "status": "unresolved",
+      "first_seen": "2026-05-06T20:45:00Z",
+      "last_seen": "2026-05-12T14:11:00Z",
+      "event_count": 892,
+      "user_count": 234,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-api@2.5.4"},
+      "metadata": {
+        "filename": "api/database/pool.py",
+        "function": "acquire_connection",
+        "type": "PoolExhaustedError"
+      }
+    },
+    {
+      "id": "5495",
+      "title": "JSON parse error on incoming webhook payload",
+      "level": "error",
+      "platform": "python",
+      "status": "unresolved",
+      "first_seen": "2026-05-09T14:00:00Z",
+      "last_seen": "2026-05-12T10:33:00Z",
+      "event_count": 34,
+      "user_count": 0,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-api@2.5.5", "actor": "external-webhook"},
+      "metadata": {
+        "filename": "api/webhooks/dispatcher.py",
+        "function": "parse_payload",
+        "type": "JSONDecodeError"
+      }
+    },
+    {
+      "id": "5512",
+      "title": "Rate limit exceeded on Sentry reporting",
+      "level": "warning",
+      "platform": "javascript",
+      "status": "unresolved",
+      "first_seen": "2026-05-08T09:20:00Z",
+      "last_seen": "2026-05-12T08:45:00Z",
+      "event_count": 23,
+      "user_count": 18,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-web@1.9.0"},
+      "metadata": {
+        "filename": "web/src/services/error_reporter.ts",
+        "function": "reportToSentry",
+        "type": "RateLimitError"
+      }
+    },
+    {
+      "id": "5520",
+      "title": "Image processing failed: unsupported format (HEIC)",
+      "level": "error",
+      "platform": "python",
+      "status": "unresolved",
+      "first_seen": "2026-05-09T16:55:00Z",
+      "last_seen": "2026-05-12T11:42:00Z",
+      "event_count": 56,
+      "user_count": 41,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-api@2.5.5"},
+      "metadata": {
+        "filename": "api/media/image_processor.py",
+        "function": "convert_to_jpeg",
+        "type": "UnsupportedFormatError"
+      }
+    },
+    {
+      "id": "5530",
+      "title": "404 on /api/messages/{id}",
+      "level": "info",
+      "platform": "python",
+      "status": "unresolved",
+      "first_seen": "2026-04-30T13:18:00Z",
+      "last_seen": "2026-05-12T13:00:00Z",
+      "event_count": 234,
+      "user_count": 178,
+      "assignee": null,
+      "tags": {"environment": "production", "release": "joygram-api@2.5.5"},
+      "metadata": {
+        "filename": "api/messages/router.py",
+        "function": "get_message_by_id",
+        "type": "NotFoundError"
+      }
+    }
+  ]
+}

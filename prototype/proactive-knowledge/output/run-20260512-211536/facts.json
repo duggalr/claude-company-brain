@@ -1,0 +1,62 @@
+{
+  "version_id": "init-sentry-20260513-041536",
+  "ran_at": "2026-05-13T04:15:45.021003+00:00",
+  "facts": [
+    {
+      "category": "baseline",
+      "entity": "joygram",
+      "attribute": "typical_open_count",
+      "value": "Typically, joygram has around 20 total issues, with a significant portion being unresolved.",
+      "evidence": "Total issues = 20; unresolved = 18.",
+      "confidence": "high"
+    },
+    {
+      "category": "notable",
+      "entity": "sentry.issue-4521",
+      "attribute": "days_unresolved",
+      "value": "Issue #4521 (Memory leak in WebSocket session handler) has been unresolved for 90 days, indicating a critical issue that needs immediate attention.",
+      "evidence": "Longest unresolved issue with 1822 events.",
+      "confidence": "high"
+    },
+    {
+      "category": "notable",
+      "entity": "sentry.issue-4892",
+      "attribute": "days_unresolved",
+      "value": "Issue #4892 (Payment timeout on Stripe webhook) has been unresolved for 62 days, significantly longer than typical, suggesting it may be structurally stuck.",
+      "evidence": "Second longest unresolved issue with 3247 events.",
+      "confidence": "high"
+    },
+    {
+      "category": "pattern",
+      "entity": "joygram.api.auth",
+      "attribute": "recurring_module",
+      "value": "Issues related to authentication cluster around 'api/auth', with multiple unresolved issues indicating potential problems in session handling.",
+      "evidence": "Issues #5102 and #5198 both in 'api/auth'.",
+      "confidence": "high"
+    },
+    {
+      "category": "pattern",
+      "entity": "joygram.api.payments",
+      "attribute": "recurring_module",
+      "value": "Issues related to the payments module cluster around 'api/payments', specifically the payment timeout and signature verification failures, indicating potential systemic issues in this area.",
+      "evidence": "Issues #4892 and #5380 both in 'api/payments' with high event counts.",
+      "confidence": "high"
+    },
+    {
+      "category": "reference",
+      "entity": "joygram",
+      "attribute": "sentry_project_slug",
+      "value": "Sentry project slug = joygram in organization joygram-io.",
+      "evidence": "Project and organization information.",
+      "confidence": "high"
+    },
+    {
+      "category": "state",
+      "entity": "joygram",
+      "attribute": "open_issue_count",
+      "value": "Open issue count = 18 as of 2026-05-12; 6 of those are over 30 days old.",
+      "evidence": "Total unresolved issues = 18; longest unresolved issue has been open for 90 days.",
+      "confidence": "high"
+    }
+  ]
+}
